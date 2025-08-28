@@ -54,7 +54,7 @@ function mostrar_cartas(cartas, peso){
             </div>`;
           cartasDiv.appendChild(cardEl);
         }
-        else{
+        else if(num.peso < peso){
           let cardEl = document.createElement('div');
           cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color}`;
           cardEl.innerHTML = `

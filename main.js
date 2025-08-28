@@ -26,13 +26,11 @@ let cartas_comunes = {
     4: 0
 }
 let cartas_seleccionadas = [];
-function mostrar_cartas(contenedor_de_cartas, palos, numeros) {
+let mazo= [];
+function mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros) {
   palos.forEach(palo => {
-    // Crear contenedor para este palo
     let paloDiv = document.createElement('div');
     paloDiv.className = "mb-6";
-
-    // Título del palo
     let titulo = document.createElement('h2');
     titulo.textContent = palo.id.toUpperCase();
     titulo.className = "text-xl text-white text-center mt-2 font-bold mb-2";
@@ -52,13 +50,12 @@ function mostrar_cartas(contenedor_de_cartas, palos, numeros) {
         <div class="flex justify-end text-white font-bold">
           <span>${num}</span>
         </div>`
-         // calcular peso
       let clave = `${num}-${palo.id}`;
       let peso = cartas_especiales.has(clave) 
                   ? cartas_especiales.get(clave) 
                   : cartas_comunes[num];
       cardEl.dataset.peso = peso;
-      // Evento para seleccionar
+      mazo.push({ numero: num, palo: palo.id, peso: peso, color: palo.color });
       cardEl.addEventListener('click', () => {
         cardEl.classList.toggle('ring-4');
         cardEl.classList.toggle('ring-green-800');
@@ -70,7 +67,6 @@ function mostrar_cartas(contenedor_de_cartas, palos, numeros) {
           } else {
             cartas_seleccionadas.splice(index, 1);
           }
-          console.log("Cartas seleccionadas:", cartas_seleccionadas);
         });
         cartasDiv.appendChild(cardEl);
       });
@@ -78,17 +74,21 @@ function mostrar_cartas(contenedor_de_cartas, palos, numeros) {
     paloDiv.appendChild(cartasDiv);
     contenedor_de_cartas.appendChild(paloDiv);
   });
-}
-
+};
 document.getElementById("btn-aceptar").addEventListener("click", () => {
   if (cartas_seleccionadas.length !== 3) {
     alert("Debes seleccionar exactamente 3 cartas");
     return;
   }
-  let params = new URLSearchParams();
-  params.set("cartas", JSON.stringify(cartas_seleccionadas));
-  window.location.href = "./cartasElegidas.html?" + params.toString();
-})
-mostrar_cartas(contenedor_de_cartas, palos, numeros_validos);
+
+  // Guardar en sessionStorage
+  sessionStorage.setItem("cartas", JSON.stringify(cartas_seleccionadas));
+  sessionStorage.setItem("mazo", JSON.stringify(mazo));
+
+  // Redirigir sin query
+  window.location.href = "./cartasElegidas.html";
+});
+
+mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros_validos);
 
 

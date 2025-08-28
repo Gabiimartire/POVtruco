@@ -15,6 +15,7 @@ cartas.forEach(carta => {
       <div class="flex justify-end font-bold">
         <span>${carta.numero}</span>
       </div>`;
+    console.log(carta.peso);
     div.addEventListener('click', () =>{
       mostrar_cartas(mazo,carta.peso)
     })
@@ -41,22 +42,33 @@ function mostrar_cartas(cartas, peso){
     let cartasDiv = document.createElement('div');
     cartasDiv.className = "flex flex-wrap gap-2 justify-center items-center md:px-7";
        cartas
-      .filter(c => c.palo === palo.id && c.peso < peso)
+      .filter(c => c.palo === palo.id && c.peso <= peso)
       .sort((a, b) => b.peso - a.peso)
       .forEach(num => {
-        let cardEl = document.createElement('div');
-        cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color}`;
-        cardEl.innerHTML = `
-          <div class="flex justify-between text-white font-bold">
-            <span>${num.numero}</span>
-          </div>
-          <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
-            ${num.palo.toUpperCase()}
-          </div>
-          <div class="flex justify-end text-white font-bold">
-            <span>${num.numero}</span>
-          </div>`;
-        cartasDiv.appendChild(cardEl);
+        if(peso === 0){
+          let cardEl = document.createElement('div');
+          cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color}`;
+          cardEl.innerHTML = `
+            <div class="flex justify-between text-white font-bold">
+              <span>No le gana a ninguna</span>
+            </div>`;
+          cartasDiv.appendChild(cardEl);
+        }
+        else{
+          let cardEl = document.createElement('div');
+          cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color}`;
+          cardEl.innerHTML = `
+            <div class="flex justify-between text-white font-bold">
+              <span>${num.numero}</span>
+            </div>
+            <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
+              ${num.palo.toUpperCase()}
+            </div>
+            <div class="flex justify-end text-white font-bold">
+              <span>${num.numero}</span>
+            </div>`;
+          cartasDiv.appendChild(cardEl);
+        }
       });
     paloDiv.appendChild(cartasDiv);
     contenedor_de_cartas.appendChild(paloDiv);

@@ -21,9 +21,13 @@ cartas.forEach(carta => {
       </div>`;
     div.addEventListener('click', () =>{
       mostrar_cartas(mazo,carta.peso)
+      div.classList.add("scale-110", "transition-transform", "duration-300", "ease-in-out");
+      setTimeout(() => {
+      div.classList.remove("scale-110");
+  }, 300);
+
     })
     contenedor.appendChild(div);
-    
   });
 
 let palos = [
@@ -49,29 +53,51 @@ function mostrar_cartas(cartas, peso){
       .sort((a, b) => b.peso - a.peso)
       .forEach(num => {
         if(peso === 0){
-          let cardEl = document.createElement('div');
-          cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color}`;
-          cardEl.innerHTML = `
-            <div class="flex justify-between text-white font-bold">
-              <span>No le gana a ninguna</span>
-            </div>`;
-          cartasDiv.appendChild(cardEl);
-        }
-        else if(num.peso < peso){
-          let cardEl = document.createElement('div');
-          cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color}`;
-          cardEl.innerHTML = `
-            <div class="flex justify-between text-white font-bold">
-              <span>${num.numero}</span>
-            </div>
-            <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
-              ${num.palo.toUpperCase()}
-            </div>
-            <div class="flex justify-end text-white font-bold">
-              <span>${num.numero}</span>
-            </div>`;
-          cartasDiv.appendChild(cardEl);
-        }
+        let cardEl = document.createElement('div');
+  cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color} 
+                      opacity-0 translate-y-5 transition-all duration-500`;
+
+  cardEl.innerHTML = `
+    <div class="flex justify-between text-white font-bold">
+      <span>${num.numero}</span>
+    </div>
+    <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
+      ${num.palo.toUpperCase()}
+    </div>
+    <div class="flex justify-end text-white font-bold">
+      <span>${num.numero}</span>
+    </div>`;
+
+  cartasDiv.appendChild(cardEl);
+
+  // 🔹 Forzar reflow antes de activar animación
+  requestAnimationFrame(() => {
+    cardEl.classList.remove("opacity-0", "translate-y-5");
+  });
+}
+        else if (num.peso < peso) {
+  let cardEl = document.createElement('div');
+  cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color} 
+                      opacity-0 translate-y-5 transition-all duration-500`;
+
+  cardEl.innerHTML = `
+    <div class="flex justify-between text-white font-bold">
+      <span>${num.numero}</span>
+    </div>
+    <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
+      ${num.palo.toUpperCase()}
+    </div>
+    <div class="flex justify-end text-white font-bold">
+      <span>${num.numero}</span>
+    </div>`;
+
+  cartasDiv.appendChild(cardEl);
+
+  // 🔹 Forzar reflow antes de activar animación
+  requestAnimationFrame(() => {
+    cardEl.classList.remove("opacity-0", "translate-y-5");
+  });
+}
       });
     paloDiv.appendChild(cartasDiv);
     contenedor_de_cartas.appendChild(paloDiv);

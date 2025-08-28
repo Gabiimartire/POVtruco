@@ -108,37 +108,37 @@ function mostrar_tantos (repetidas) {
   contenedor_de_cartas.innerHTML = ''
   let cartas_tantos_div = document.createElement('div')
   cartas_tantos_div.className =
-    'flex flex-wrap gap-2 justify-center items-center md:px-7 mt-6'
+    'flex flex-wrap gap-4 mt-10 justify-center items-center md:px-7 mt-6'
 
   let titulo = document.createElement('h2')
     titulo.className =
-    'md:text-3xl text-blue-500 text-xl text-white text-center font-bold mb-4 transform -translate-y-10 opacity-0 transition-all duration-500 ease-out'
+    'md:text-3xl text-blue-500 text-xl text-white text-center font-bold mt-8 mb-8 transform -translate-y-10 opacity-0 transition-all duration-500 ease-out'
     setTimeout(() => {
     titulo.classList.remove("-translate-y-10", "opacity-0")
     titulo.classList.add("translate-y-0", "opacity-100")
   }, 100)
 
   if (repetidas.length > 1) {
-    titulo.innerHTML = `Con estas 2 cartas tenes ${
+    titulo.innerHTML = `Con estas 2 cartas tenes <span class="text-white text-2xl">${
       repetidas[0].envido + repetidas[1].envido + 20
-    } para el envido`
+    }</span> para el envido`
   } else {
     titulo.innerHTML = `Con esta carta tenes ${repetidas[0].envido} para el envido`
   }
   repetidas.forEach((carta, index) => {
     let carta_tanto = document.createElement('div')
-    carta_tanto.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${carta.color} 
+    carta_tanto.className = `border rounded-lg p-7 flex gap-2 flex-col ${carta.color} 
                              transform translate-x-full opacity-0 transition-all duration-500 ease-out`
     
     carta_tanto.innerHTML = `
       <div class="flex justify-between text-white font-bold">
-        <span>${carta.numero}</span>
+        <span class="text-3xl">${carta.numero}</span>
       </div>
-      <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
+      <div class="flex-1 flex items-center text-center justify-center text-3xl text-white">
         ${carta.palo.toUpperCase()}
       </div>
       <div class="flex justify-end text-white font-bold">
-        <span>${carta.numero}</span>
+        <span class="text-3xl">${carta.numero}</span>
       </div>`
 
     cartas_tantos_div.appendChild(carta_tanto)

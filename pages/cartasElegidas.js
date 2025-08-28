@@ -74,3 +74,8 @@ function mostrar_cartas(cartas, peso){
     contenedor_de_cartas.appendChild(paloDiv);
   });
 }
+document.getElementById("btn-tantos").addEventListener("click", () => {
+  //conseguir enviar los tantos
+  sessionStorage.setItem("cartas", JSON.stringify());
+  window.location.href = "#";
+});

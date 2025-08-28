@@ -8,16 +8,16 @@ let mazo = JSON.parse(sessionStorage.getItem('mazo'))
 let contenedor = document.getElementById('cartas-seleccionadas')
 cartas.forEach(carta => {
   let div = document.createElement('div')
-  div.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${carta.color} text-white`
+  div.className = `border rounded-lg w-20 h-32 p-4 sm:w-24 sm:h-36 flex flex-col ${carta.color} text-white`
   div.innerHTML = `
       <div class="flex justify-between font-bold ">
-        <span>${carta.numero}</span>
+        <span class="sm:text-xl">${carta.numero}</span>
       </div>
-      <div class="flex-1 flex items-center justify-center text-lg">
+      <div class="flex-1 flex items-center justify-center sm:text-xl sm:font-bold">
         ${carta.palo.toUpperCase()}
       </div>
       <div class="flex justify-end font-bold">
-        <span>${carta.numero}</span>
+       <span class="sm:text-xl">${carta.numero}</span>
       </div>`
   div.addEventListener('click', () => {
     mostrar_cartas(mazo, carta.peso)
@@ -48,7 +48,7 @@ function mostrar_cartas (cartas, peso) {
     paloDiv.className = 'mb-6'
     let titulo = document.createElement('h2')
     titulo.textContent = palo.id.toUpperCase()
-    titulo.className = 'text-xl text-white text-center mt-2 font-bold mb-2'
+    titulo.className = 'md:text-2xl text-xl text-white text-center mt-2 font-bold mb-2'
     paloDiv.appendChild(titulo)
     let cartasDiv = document.createElement('div')
     cartasDiv.className =
@@ -103,14 +103,14 @@ function mostrar_tantos (repetidas) {
 
   let titulo = document.createElement('h2')
     titulo.className =
-    'md:text-3xl text-blue-500 text-xl text-white text-center font-bold mt-8 mb-8 transform -translate-y-10 opacity-0 transition-all duration-500 ease-out'
+    'sm:text-3xl text-blue-500 text-xl text-white text-center font-bold mt-8 mb-8 transform -translate-y-10 opacity-0 transition-all duration-500 ease-out'
     setTimeout(() => {
     titulo.classList.remove("-translate-y-10", "opacity-0")
     titulo.classList.add("translate-y-0", "opacity-100")
   }, 100)
 
   if (repetidas.length > 1) {
-    titulo.innerHTML = `Con estas 2 cartas tenes <span class="text-white text-2xl">${
+    titulo.innerHTML = `Con estas 2 cartas tenes <span class="text-white text-2xl sm:text-3xl">${
       repetidas[0].envido + repetidas[1].envido + 20
     }</span> para el envido`
   } else {

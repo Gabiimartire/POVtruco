@@ -1,5 +1,9 @@
 let params = new URLSearchParams(window.location.search); 
+window.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("loaded");
+});
 let cartas = JSON.parse(sessionStorage.getItem("cartas"));
+console.log(cartas)
 let mazo = JSON.parse(sessionStorage.getItem("mazo"));
 let contenedor = document.getElementById("cartas-seleccionadas");
 cartas.forEach(carta => {
@@ -15,7 +19,6 @@ cartas.forEach(carta => {
       <div class="flex justify-end font-bold">
         <span>${carta.numero}</span>
       </div>`;
-    console.log(carta.peso);
     div.addEventListener('click', () =>{
       mostrar_cartas(mazo,carta.peso)
     })
@@ -74,8 +77,39 @@ function mostrar_cartas(cartas, peso){
     contenedor_de_cartas.appendChild(paloDiv);
   });
 }
+function mostrar_tantos(repetidas){
+  contenedor_de_cartas.innerHTML = "";
+  let cartas_tantos_div = document.createElement("div")
+  cartas_tantos_div.className = "flex flex-wrap gap-2 justify-center items-center md:px-7 mt-5"
+  let titulo = document.createElement("h2")
+  titulo.className = "md:text-3xl md:text-blue-500 text-xl text-white text-center font-bold"
+  titulo.innerHTML = `Con estas 2 cartas tenes ${repetidas[0].envido + repetidas[1].envido + 20} para el envido`
+  repetidas.forEach(carta => {
+    let carta_tanto= document.createElement('div');
+          carta_tanto.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${carta.color}`;
+          carta_tanto.innerHTML = `
+            <div class="flex justify-between text-white font-bold">
+              <span>${carta.numero}</span>
+            </div>
+            <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
+              ${carta.palo.toUpperCase()}
+            </div>
+            <div class="flex justify-end text-white font-bold">
+              <span>${carta.numero}</span>
+            </div>`;
+         cartas_tantos_div.appendChild(carta_tanto);
+        })
+      contenedor_de_cartas.appendChild(titulo)
+      contenedor_de_cartas.appendChild(cartas_tantos_div)
+      };
 document.getElementById("btn-tantos").addEventListener("click", () => {
-  //conseguir enviar los tantos
-  sessionStorage.setItem("cartas", JSON.stringify());
-  window.location.href = "#";
+  let repetidas = cartas.filter((carta, i, arr) =>
+  arr.some((sigCarta, j) => j !== i && sigCarta.palo === carta.palo)
+  );
+  if(repetidas.length == 3){
+    repetidas.sort((a, b) => a.envido - b.envido).shift(
+    )
+  }
+  mostrar_tantos(repetidas)
+  sessionStorage.setItem("tantos", JSON.stringify(repetidas));
 });

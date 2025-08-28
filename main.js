@@ -1,5 +1,7 @@
 let contenedor_de_cartas = document.getElementById("contenedor-de-cartas");
-
+window.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("loaded");
+});
 let palos = [
   {id:'oro', color:'bg-yellow-600'},
   {id:'copa', color:'bg-red-600'},
@@ -24,6 +26,18 @@ let cartas_comunes = {
     6: 2,
     5: 1,
     4: 0
+}
+let envido = {
+  1:1
+  ,2:2
+  ,3:3
+  ,4:4
+  ,5:5
+  ,6:6
+  ,7:7
+  ,10:0
+  ,11:0
+  ,12:0
 }
 let cartas_seleccionadas = [];
 let mazo= [];
@@ -55,12 +69,12 @@ function mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros) {
                   ? cartas_especiales.get(clave) 
                   : cartas_comunes[num];
       cardEl.dataset.peso = peso;
-      mazo.push({ numero: num, palo: palo.id, peso: peso, color: palo.color });
+      mazo.push({ numero: num, palo: palo.id, peso: peso, color: palo.color, envido: envido[num] });
       cardEl.addEventListener('click', () => {
         cardEl.classList.toggle('ring-4');
         cardEl.classList.toggle('ring-green-800');
         console.log(`Carta seleccionada: ${num} de ${palo.id} de peso ${peso}`);
-        let carta = { numero: num, palo: palo.id, peso: peso, color: palo.color };
+        let carta = { numero: num, palo: palo.id, peso: peso, color: palo.color, envido: envido[num]};
         let index = cartas_seleccionadas.findIndex(c => c.numero === carta.numero && c.palo === carta.palo)
         if (index === -1) {
           cartas_seleccionadas.push(carta);
@@ -85,8 +99,10 @@ document.getElementById("btn-aceptar").addEventListener("click", () => {
   sessionStorage.setItem("cartas", JSON.stringify(cartas_seleccionadas));
   sessionStorage.setItem("mazo", JSON.stringify(mazo));
 
-  // Redirigir sin query
-  window.location.href = "./cartasElegidas.html";
+document.body.classList.add("fade-out");
+setTimeout(() => {
+  window.location.href = "cartasElegidas.html";
+}, 500);
 });
 
 mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros_validos);

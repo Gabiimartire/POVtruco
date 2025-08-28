@@ -6,6 +6,7 @@ let cartas = JSON.parse(sessionStorage.getItem('cartas'))
 console.log(cartas)
 let mazo = JSON.parse(sessionStorage.getItem('mazo'))
 let contenedor = document.getElementById('cartas-seleccionadas')
+
 cartas.forEach(carta => {
   let div = document.createElement('div')
   div.className = `border rounded-lg w-20 h-32 p-4 sm:w-24 sm:h-36 flex flex-col ${carta.color} text-white`

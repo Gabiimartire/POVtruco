@@ -62,16 +62,7 @@ function mostrar_cartas (cartas, peso) {
           cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color} 
                       opacity-0 translate-y-5 transition-all duration-500`
 
-          cardEl.innerHTML = `
-    <div class="flex justify-between text-white font-bold">
-      <span>${num.numero}</span>
-    </div>
-    <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
-      ${num.palo.toUpperCase()}
-    </div>
-    <div class="flex justify-end text-white font-bold">
-      <span>${num.numero}</span>
-    </div>`
+          cardEl.innerHTML = `<p class="text-center text-white font-semibold items-center justify-center">No le gana a ninguna</p>`
 
           cartasDiv.appendChild(cardEl)
           requestAnimationFrame(() => {

@@ -83,7 +83,10 @@ function mostrar_tantos(repetidas){
   cartas_tantos_div.className = "flex flex-wrap gap-2 justify-center items-center md:px-7 mt-5"
   let titulo = document.createElement("h2")
   titulo.className = "md:text-3xl md:text-blue-500 text-xl text-white text-center font-bold"
-  titulo.innerHTML = `Con estas 2 cartas tenes ${repetidas[0].envido + repetidas[1].envido + 20} para el envido`
+  if(repetidas.length > 1){
+    titulo.innerHTML = `Con estas 2 cartas tenes ${repetidas[0].envido + repetidas[1].envido + 20} para el envido`
+  }
+  else{titulo.innerHTML = `Con esta carta tenes ${repetidas[0].envido} para el envido`}
   repetidas.forEach(carta => {
     let carta_tanto= document.createElement('div');
           carta_tanto.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${carta.color}`;
@@ -110,6 +113,10 @@ document.getElementById("btn-tantos").addEventListener("click", () => {
     repetidas.sort((a, b) => a.envido - b.envido).shift(
     )
   }
-  mostrar_tantos(repetidas)
+  if(repetidas.length == 0){
+    cartas.sort((a,b) => b.envido - a.envido)
+    mostrar_tantos([cartas[0]])
+  }
+  else{mostrar_tantos(repetidas)}
   sessionStorage.setItem("tantos", JSON.stringify(repetidas));
 });

@@ -119,14 +119,14 @@ function mostrar_tantos (repetidas) {
   }
   repetidas.forEach((carta, index) => {
     let carta_tanto = document.createElement('div')
-    carta_tanto.className = `border rounded-lg p-7 flex gap-2 flex-col ${carta.color} 
+    carta_tanto.className = `border rounded-lg p-6 flex gap-2 flex-col ${carta.color} 
                              transform translate-x-full opacity-0 transition-all duration-500 ease-out`
     
     carta_tanto.innerHTML = `
       <div class="flex justify-between text-white font-bold">
         <span class="text-3xl">${carta.numero}</span>
       </div>
-      <div class="flex-1 flex items-center text-center justify-center text-3xl text-white">
+      <div class="flex-1 flex items-center text-center justify-center text-2xl text-white">
         ${carta.palo.toUpperCase()}
       </div>
       <div class="flex justify-end text-white font-bold">

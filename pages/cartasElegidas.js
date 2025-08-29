@@ -3,7 +3,6 @@ window.addEventListener('DOMContentLoaded', () => {
   document.body.classList.add('loaded')
 })
 let cartas = JSON.parse(sessionStorage.getItem('cartas'))
-console.log(cartas)
 let mazo = JSON.parse(sessionStorage.getItem('mazo'))
 let contenedor = document.getElementById('cartas-seleccionadas')
 
@@ -84,9 +83,7 @@ function mostrar_cartas (cartas, peso) {
     <div class="flex justify-end text-white font-bold">
       <span>${num.numero}</span>
     </div>`
-
           cartasDiv.appendChild(cardEl)
-
           requestAnimationFrame(() => {
             cardEl.classList.remove('opacity-0', 'translate-y-5')
           })
@@ -109,11 +106,10 @@ function mostrar_tantos (repetidas) {
     titulo.classList.remove("-translate-y-10", "opacity-0")
     titulo.classList.add("translate-y-0", "opacity-100")
   }, 100)
-
+  let envido = 0
   if (repetidas.length > 1) {
-    titulo.innerHTML = `Con estas 2 cartas tenes <span class="text-white text-2xl sm:text-3xl">${
-      repetidas[0].envido + repetidas[1].envido + 20
-    }</span> para el envido`
+    envido = repetidas[0].envido + repetidas[1].envido + 20
+    titulo.innerHTML = `Con estas 2 cartas tenes <span class="text-white text-2xl sm:text-3xl">${envido}</span> para el envido`
   } else {
     titulo.innerHTML = `Con esta carta tenes ${repetidas[0].envido} para el envido`
   }
@@ -121,7 +117,6 @@ function mostrar_tantos (repetidas) {
     let carta_tanto = document.createElement('div')
     carta_tanto.className = `border rounded-lg p-6 flex gap-2 flex-col ${carta.color} 
                              transform translate-x-full opacity-0 transition-all duration-500 ease-out`
-    
     carta_tanto.innerHTML = `
       <div class="flex justify-between text-white font-bold">
         <span class="text-3xl">${carta.numero}</span>
@@ -132,18 +127,30 @@ function mostrar_tantos (repetidas) {
       <div class="flex justify-end text-white font-bold">
         <span class="text-3xl">${carta.numero}</span>
       </div>`
-
     cartas_tantos_div.appendChild(carta_tanto)
     setTimeout(() => {
       carta_tanto.classList.remove("translate-x-full", "opacity-0")
       carta_tanto.classList.add("translate-x-0", "opacity-100")
     }, 100 * index) 
   })
-
+  let envido_bueno_o_malo = document.createElement('div')
+  envido_bueno_o_malo.className = "text-white justify-center items-center text-center text-2xl sm:text-3xl mt-2"
+  if(envido <= 23){
+    envido_bueno_o_malo.innerHTML = `<span class="text-white text-2xl sm:text-3xl">Mmm... Muy poco para cantar/aceptar el envido</span>`
+  }
+  else if(envido > 23 && envido <28){
+    envido_bueno_o_malo.innerHTML = `<span class="text-white text-2xl sm:text-3xl">Estas justo, capaz para algo sirve</span>`
+  }
+  else if(envido >=28 && envido <= 30){
+    envido_bueno_o_malo.innerHTML = `<span class="text-white text-2xl sm:text-3xl">Estas muuy bien</span>`
+  }
+  else if(envido >=31 && envido <= 33){
+    envido_bueno_o_malo.innerHTML = `<span class="text-white text-2xl sm:text-3xl">Si no ganas con esto, retirate</span>`
+  }
   contenedor_de_cartas.appendChild(titulo)
   contenedor_de_cartas.appendChild(cartas_tantos_div)
+  contenedor_de_cartas.appendChild(envido_bueno_o_malo)
 }
-
 document.getElementById('btn-tantos').addEventListener('click', () => {
   let repetidas = cartas.filter((carta, i, arr) =>
     arr.some((sigCarta, j) => j !== i && sigCarta.palo === carta.palo)
@@ -159,3 +166,9 @@ document.getElementById('btn-tantos').addEventListener('click', () => {
   }
   sessionStorage.setItem('tantos', JSON.stringify(repetidas))
 })
+function mostrar_dichos(){
+}
+function mostrar_senas(){
+}
+document.getElementById('btn-senas').addEventListener('click', mostrar_senas(cartas))
+document.getElementById('btn-dichos').addEventListener('click', mostrar_dichos(cartas))

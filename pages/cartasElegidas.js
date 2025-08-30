@@ -162,4 +162,69 @@ document.getElementById('btn-tantos').addEventListener('click', () => {
 document.getElementById('btn-senas').addEventListener('click', () =>mostrar_senas(cartas))
 function mostrar_senas(cartas){
   contenedor_de_cartas.innerHTML = ''
+
+  cartas.forEach(carta => {
+    // Contenedor de la fila (una carta + sus frases)
+    let fila = document.createElement('div')
+    fila.className = "flex items-center mb-4 gap-4" // flex row
+
+    // Carta
+    let divCarta = document.createElement('div')
+    divCarta.className = `border rounded-lg w-20 h-32 p-4 sm:w-24 sm:h-36 flex flex-col ${carta.color} text-white`
+    divCarta.innerHTML = `
+      <div class="flex justify-between font-bold ">
+        <span class="sm:text-xl">${carta.numero}</span>
+      </div>
+      <div class="flex-1 flex items-center justify-center sm:text-xl sm:font-bold">
+        ${carta.palo.toUpperCase()}
+      </div>
+      <div class="flex justify-end font-bold">
+       <span class="sm:text-xl">${carta.numero}</span>
+      </div>`
+
+    // Señas y Dichos
+    let divFrases = document.createElement('div')
+    divFrases.className = "flex flex-col text-white"
+
+    const referencias = {
+      "1-espada": { sena: "Levantar las cejas", dicho: "La mejor"},
+      "1-basto": { sena: "Guiñar un ojo", dicho: "La segunda"},
+      "7-espada": { sena: "Sonreír hacia la derecha", dicho: "Si pone Mato"},
+      "7-oro": { sena: "Sonreír hacia la izquierda", dicho: "Hago primera"},
+      "3": { sena: "Morderse el labio inferior", dicho: "Tres vale oro - Pongo"},
+      "2": { sena: "Beso", dicho: "Patito - Capaz pasa/Lo hago saltar"},
+      "1":{sena: "Abrí la boca como un pez", dicho: "Falso - Pongo un falso para que salten"},
+      "1-copa":{sena: "Abrí la boca como un pez", dicho: "Falso - Pongo un falso para que salten"},
+      "12": { sena: "Fruncir el ceño", dicho: "Un rey - Pongo algo muy tranqui"},
+      "7-basto": { sena: "Cerrar los ojos", dicho: "Un falso - Voy"},
+      "7-copa": { sena: "Cerrar los ojos", dicho: "Un falso - Voy"},
+      "11": { sena: "Apretar los labios", dicho: "Caballo - Voy"},
+      "4": { sena: "Cerrar los ojos", dicho: "Voy"},
+      "5": { sena: "Cerrar los ojos", dicho: "Voy"},
+      "6": { sena: "Cerrar los ojos", dicho: "Voy"},
+      "10": { sena: "Cerrar los ojos", dicho: "Voy"}
+    }
+
+    let key = `${carta.numero}-${carta.palo}`
+    let fallbackKey = `${carta.numero}`
+    let { sena, dicho } = referencias[key] || referencias[fallbackKey] || {sena: '', dicho: ''}
+
+    let senasDiv = document.createElement('div')
+    senasDiv.className = "font-bold mb-1"
+    senasDiv.textContent = `Seña: ${sena}`
+
+    let dichoDiv = document.createElement('div')
+    dichoDiv.className = "font-bold"
+    dichoDiv.textContent = `Dicho: ${dicho}`
+
+    divFrases.appendChild(senasDiv)
+    divFrases.appendChild(dichoDiv)
+
+    // Agregamos carta + frases a la fila
+    fila.appendChild(divCarta)
+    fila.appendChild(divFrases)
+
+    // Agregamos fila al contenedor principal
+    contenedor_de_cartas.appendChild(fila)
+  })
 }

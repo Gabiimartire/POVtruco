@@ -158,9 +158,8 @@ document.getElementById('btn-tantos').addEventListener('click', () => {
   }
   sessionStorage.setItem('tantos', JSON.stringify(repetidas))
 })
-function mostrar_dichos(){
+
+document.getElementById('btn-senas').addEventListener('click', () =>mostrar_senas(cartas))
+function mostrar_senas(cartas){
+  contenedor_de_cartas.innerHTML = ''
 }
-function mostrar_senas(){
-}
-document.getElementById('btn-senas').addEventListener('click', mostrar_senas(cartas))
-document.getElementById('btn-dichos').addEventListener('click', mostrar_dichos(cartas))

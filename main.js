@@ -39,6 +39,7 @@ let envido = {
   ,11:0
   ,12:0
 }
+
 let cartas_seleccionadas = [];
 let mazo= [];
 function mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros) {

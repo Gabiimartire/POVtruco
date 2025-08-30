@@ -184,7 +184,7 @@ function mostrar_senas(cartas){
       "1-basto": { sena: "Guiñar un ojo", dicho: "La segunda(suele alcanzar con la seña)"},
       "7-espada": { sena: "Sonreír hacia la derecha", dicho: "Si pone Mato"},
       "7-oro": { sena: "Sonreír hacia la izquierda", dicho: "Hago primera"},
-      "3": { sena: "Morderse el labio inferior", dicho: "Tres vale oro - Pongo"},
+      "3": { sena: "Morderse el labio inferior", dicho: "Vengan / Pongo"},
       "2": { sena: "Beso", dicho: "Patito - Capaz pasa/Lo hago saltar"},
       "1":{sena: "Abrí la boca como un pez", dicho: "Falso - Pongo un falso para que salten"},
       "1-copa":{sena: "Abrí la boca como un pez", dicho: "Falso - Pongo un falso para que salten"},

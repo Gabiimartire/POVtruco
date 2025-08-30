@@ -41,20 +41,14 @@ let palos = [
   { id: 'basto', color: 'bg-green-600' }
 ]
 let contenedor_de_cartas = document.getElementById('contenedor-de-cartas')
+
 function mostrar_cartas (cartas, peso) {
   contenedor_de_cartas.innerHTML = ''
-  palos.forEach(palo => {
-    let paloDiv = document.createElement('div')
-    paloDiv.className = 'mb-6'
-    let titulo = document.createElement('h2')
-    titulo.textContent = palo.id.toUpperCase()
-    titulo.className = 'md:text-2xl text-xl text-white text-center mt-2 font-bold mb-2'
-    paloDiv.appendChild(titulo)
     let cartasDiv = document.createElement('div')
     cartasDiv.className =
       'flex flex-wrap gap-2 justify-center items-center md:px-7'
     cartas
-      .filter(c => c.palo === palo.id && c.peso <= peso)
+      .filter(c => c.peso <= peso)
       .sort((a, b) => b.peso - a.peso)
       .forEach(num => {
         if (peso === 0) {
@@ -89,10 +83,8 @@ function mostrar_cartas (cartas, peso) {
           })
         }
       })
-    paloDiv.appendChild(cartasDiv)
-    contenedor_de_cartas.appendChild(paloDiv)
-  })
-}
+    contenedor_de_cartas.appendChild(cartasDiv)
+  }
 function mostrar_tantos (repetidas) {
   contenedor_de_cartas.innerHTML = ''
   let cartas_tantos_div = document.createElement('div')
@@ -125,7 +117,7 @@ function mostrar_tantos (repetidas) {
         ${carta.palo.toUpperCase()}
       </div>
       <div class="flex justify-end text-white font-bold">
-        <span class="text-3xl">${carta.numero}</span>
+        <span class="text-3xl">${carta.numero}</span></span>
       </div>`
     cartas_tantos_div.appendChild(carta_tanto)
     setTimeout(() => {

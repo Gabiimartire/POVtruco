@@ -12,8 +12,16 @@ cartas.forEach(carta => {
   div2.className = "flex flex-col items-center justify-between"
   let estado = document.createElement('div')
   estado.className = "text-center text-white font-semibold items-center justify-center"
-  estado.innerHTML = carta.peso >= 0 && carta.peso <= 4 ? `<p class="text-red-800">Mala</p>` : carta.peso >= 5  && carta.peso <= 7 ? `<p class="text-orange-800">Media</p>` : carta.peso == 8  || carta.peso == 9 ? `<p class="text-yellow-800">Buena</p>` : carta.peso >= 10  && carta.peso <= 11 ? `<p class="text-green-800">Muy Buena</p>` : `<p class="text-white font-bold 
-           [text-shadow:0_0_5px_#3b82f6,0_0_10px_#3b82f6]">Demasiado<br> BUENA</p>`
+estado.innerHTML = carta.peso >= 0 && carta.peso <= 4 
+    ? `<p class="text-red-800 [text-shadow:0_0_1px_#991b1b]">Mala</p>` 
+    : carta.peso >= 5 && carta.peso <= 7 
+        ? `<p class="text-orange-600 [text-shadow:0_0_1px_#c2410c]">Media</p>` 
+        : carta.peso == 8 || carta.peso == 9 
+            ? `<p class="text-yellow-800 [text-shadow:0_0_2px_#b45309]">Buena</p>` 
+            : carta.peso >= 10 && carta.peso <= 11 
+                ? `<p class="text-green-800 [text-shadow:0_0_2px_#166534]">Muy Buena</p>` 
+                : 
+                 `<p class="text-white font-bold [text-shadow:0_0_5px_#3b82f6,0_0_10px_#3b82f6]">Demasiado<br>BUENA</p>`;
   div.className = `border rounded-lg w-20 h-32 p-4 sm:w-24 sm:h-36 flex flex-col ${carta.color} text-white`
   div.innerHTML = `
       <div class="flex justify-between font-bold ">

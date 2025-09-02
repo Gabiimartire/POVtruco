@@ -8,6 +8,12 @@ let contenedor = document.getElementById('cartas-seleccionadas')
 
 cartas.forEach(carta => {
   let div = document.createElement('div')
+  let div2 = document.createElement('div')
+  div2.className = "flex flex-col items-center justify-between"
+  let estado = document.createElement('div')
+  estado.className = "text-center text-white font-semibold items-center justify-center"
+  estado.innerHTML = carta.peso >= 0 && carta.peso <= 4 ? `<p class="text-red-800">Mala</p>` : carta.peso >= 5  && carta.peso <= 7 ? `<p class="text-orange-800">Media</p>` : carta.peso == 8  || carta.peso == 9 ? `<p class="text-yellow-800">Buena</p>` : carta.peso >= 10  && carta.peso <= 11 ? `<p class="text-green-800">Muy Buena</p>` : `<p class="text-white font-bold 
+           [text-shadow:0_0_5px_#3b82f6,0_0_10px_#3b82f6]">Demasiado<br> BUENA</p>`
   div.className = `border rounded-lg w-20 h-32 p-4 sm:w-24 sm:h-36 flex flex-col ${carta.color} text-white`
   div.innerHTML = `
       <div class="flex justify-between font-bold ">
@@ -18,7 +24,8 @@ cartas.forEach(carta => {
       </div>
       <div class="flex justify-end font-bold">
        <span class="sm:text-xl">${carta.numero}</span>
-      </div>`
+      </div>
+  `
   div.addEventListener('click', () => {
     mostrar_cartas(mazo, carta.peso)
     div.classList.add(
@@ -31,7 +38,9 @@ cartas.forEach(carta => {
       div.classList.remove('scale-110')
     }, 300)
   })
-  contenedor.appendChild(div)
+  div2.appendChild(estado)
+  div2.appendChild(div)
+  contenedor.appendChild(div2)
 })
 
 let palos = [
@@ -76,7 +85,8 @@ function mostrar_cartas (cartas, peso) {
     </div>
     <div class="flex justify-end text-white font-bold">
       <span>${num.numero}</span>
-    </div>`
+    </div>
+    `
           cartasDiv.appendChild(cardEl)
           requestAnimationFrame(() => {
             cardEl.classList.remove('opacity-0', 'translate-y-5')

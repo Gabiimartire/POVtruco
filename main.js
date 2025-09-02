@@ -41,7 +41,7 @@ let envido = {
 }
 
 let cartas_seleccionadas = [];
-let mazo= [];
+let mazo = [];
 function mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros) {
   palos.forEach(palo => {
     let paloDiv = document.createElement('div');
@@ -74,7 +74,6 @@ function mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros) {
       cardEl.addEventListener('click', () => {
         cardEl.classList.toggle('ring-4');
         cardEl.classList.toggle('ring-green-800');
-        console.log(`Carta seleccionada: ${num} de ${palo.id} de peso ${peso}`);
         let carta = { numero: num, palo: palo.id, peso: peso, color: palo.color, envido: envido[num]};
         let index = cartas_seleccionadas.findIndex(c => c.numero === carta.numero && c.palo === carta.palo)
         if (index === -1) {
@@ -103,7 +102,7 @@ document.getElementById("btn-aceptar").addEventListener("click", () => {
 document.body.classList.add("fade-out");
 setTimeout(() => {
   window.location.href = "cartasElegidas.html";
-}, 500);
+}, 200);
 });
 
 mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros_validos);

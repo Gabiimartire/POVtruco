@@ -9,21 +9,28 @@
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 min-h-screen p-4">
+  <div class="text-white font-semibold bg-gray-800 text-lg text-center mb-2 rounded-lg">
+    Gabriel Mártire©
+  </div>
+
   <div class="flex justify-between items-center sm:justify-around">
     <a href="./inicio.html" class="sm:font-bold sm:text-2xl font-semibold text-white text-xl px-2 py-1 bg-blue-900 rounded-lg">Reiniciar</a>
     <button id="btn-tantos" class="sm:font-bold sm:text-2xl text-xl text-white font-semibold px-2 rounded-lg py-1 text-center bg-red-900">Tantos</button>
-  </DIV>
+  </div>
+
   <h1 class="sm:text-3xl text-xl text-white font-bold text-center mt-2 mb-4">Toca una carta para saber a que carta/s mata</h1>
+
   <div class="flex flex-col items-center mb-4">
     <div class="justify-around flex gap-4 mb-4 font-bold sm:text-lg text-sm">
       <button id="btn-senas" class="bg-yellow-100 px-5 py-3 rounded-lg">Señas y Comunicacion</button>     
     </div>
     <div id="cartas-seleccionadas" class="flex flex-wrap gap-4 justify-center"></div>
   </div>
-  <main >
-      <div id="contenedor-de-cartas" class="flex-col justify-center items-center sm:mx-9 sm:px-9">
-      </div>
-  </main>
 
+  <main>
+    <div id="contenedor-de-cartas" class="flex-col justify-center items-center sm:mx-9 sm:px-9">
+    </div>
+  </main>
 </body>
+
 </html>

@@ -149,6 +149,10 @@ function mostrarMenuCartas(grupo) {
   const overlay = document.createElement("div");
   overlay.className = "fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 opacity-0 transition-opacity duration-300";
   const menu = document.createElement("div");
+  let spancito = document.createElement("span");
+  spancito.textContent = "Mata a todas estas";
+  spancito.className = "absolute mb-10 text-center w-full text-black text-xl font-bold";
+  menu.appendChild(spancito);
   menu.className = "relative bg-white rounded-xl p-4 grid grid-cols-2 gap-1 max-w-3xl shadow-2xl transform scale-90 opacity-0 transition-all duration-300";
   const closeBtn = document.createElement("button");
   closeBtn.textContent = "✖";
@@ -162,7 +166,7 @@ function mostrarMenuCartas(grupo) {
   menu.appendChild(closeBtn);
   grupo.forEach(c => {
     const cardEl = document.createElement("div");
-    cardEl.className = `border rounded-lg w-24 h-36 p-2 flex flex-col ${c.color}`;
+    cardEl.className = `border rounded-lg w-24 h-36 p-2 mt-2 flex flex-col ${c.color}`;
     cardEl.innerHTML = `
       <div class="flex justify-between text-white font-bold">
         <span>${c.numero}</span>

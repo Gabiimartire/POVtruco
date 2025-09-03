@@ -5,7 +5,6 @@ window.addEventListener('DOMContentLoaded', () => {
 let cartas = JSON.parse(sessionStorage.getItem('cartas'))
 let mazo = JSON.parse(sessionStorage.getItem('mazo'))
 let contenedor = document.getElementById('cartas-seleccionadas')
-
 cartas.forEach(carta => {
   let div = document.createElement('div')
   let div2 = document.createElement('div')
@@ -50,7 +49,6 @@ estado.innerHTML = carta.peso >= 0 && carta.peso <= 4
   div2.appendChild(div)
   contenedor.appendChild(div2)
 })
-
 let palos = [
   { id: 'oro', color: 'bg-yellow-600' },
   { id: 'copa', color: 'bg-red-600' },
@@ -58,14 +56,10 @@ let palos = [
   { id: 'basto', color: 'bg-green-600' }
 ]
 let contenedor_de_cartas = document.getElementById('contenedor-de-cartas')
-
 function mostrar_cartas(cartas, peso) {
   contenedor_de_cartas.innerHTML = '';
-
   const cartasDiv = document.createElement('div');
   cartasDiv.className = 'flex flex-wrap gap-3 justify-center items-start md:px-7';
-
-  // Caso especial: no le gana a ninguna
   if (peso === 0) {
     const msg = document.createElement('div');
     msg.className = 'border rounded-lg w-40 p-3 text-center bg-gray-800 text-white';
@@ -74,41 +68,31 @@ function mostrar_cartas(cartas, peso) {
     contenedor_de_cartas.appendChild(cartasDiv);
     return;
   }
-
-  // Filtrar y ordenar
   const filtradas = cartas.filter(c => c.peso < peso).sort((a, b) => b.peso - a.peso);
-
-  // Agrupar por peso
   const grupos = {};
   for (const c of filtradas) {
     (grupos[c.peso] ??= []).push(c);
   }
-
   const pesos = Object.keys(grupos).sort((a, b) => b - a);
-
   for (const p of pesos) {
-  const grupo = grupos[p];
-  const base = grupo[0]; // representativa
-
+  const grupo = grupos[p]
+  const base = grupo[0]
   const groupEl = document.createElement('div');
   groupEl.className = 'relative w-20 h-32 cursor-pointer';
 
   const cardEl = document.createElement('div');
   cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col 
                       opacity-0 translate-y-5 transition-all duration-500`;
-
-  // Si son varias y no son únicas → gradient dinámico
   if (grupo.length > 1 && p <= 9) {
     const colores = grupo.map(c => {
       switch (c.palo) {
-        case "oro": return "#ca8a04";   // amarillo Tailwind bg-yellow-600
-        case "copa": return "#dc2626";  // rojo Tailwind bg-red-600
-        case "espada": return "#2563eb"; // azul Tailwind bg-blue-600
-        case "basto": return "#16a34a"; // verde Tailwind bg-green-600
-        default: return "#111827";      // gris oscuro
+        case "oro": return "#ca8a04";   
+        case "copa": return "#dc2626"; 
+        case "espada": return "#2563eb"; 
+        case "basto": return "#16a34a"; 
+        default: return "#111827";      
       }
-    });
-  // calcular porcentaje de franja por palo
+    })
   const step = 100 / colores.length;
   const stops = colores.map((color, i) => {
     const start = i * step;
@@ -117,12 +101,11 @@ function mostrar_cartas(cartas, peso) {
   });
     const gradient = `linear-gradient(135deg, ${stops.join(", ")})`;
     cardEl.style.background = gradient;
-
     cardEl.innerHTML = `
       <div class="flex justify-between text-white font-bold">
         <span>${base.numero}</span>
       </div>
-      <div class="flex-1 flex items-center text-center justify-center text-xs md:text-sm text-white">
+      <div class="flex-1 flex items-center text-center justify-center text-xl md:text-sm text-white dark:shadows">
         VARIAS
       </div>
       <div class="flex justify-end text-white font-bold">
@@ -130,7 +113,6 @@ function mostrar_cartas(cartas, peso) {
       </div>
     `;
   } else {
-    // Caso normal → color propio
     cardEl.classList.add(base.color);
     cardEl.innerHTML = `
       <div class="flex justify-between text-white font-bold">
@@ -146,49 +128,33 @@ function mostrar_cartas(cartas, peso) {
   }
 
   groupEl.appendChild(cardEl);
-
-  // Badge si son varias
   if (grupo.length > 1) {
     const badge = document.createElement('span');
     badge.className = 'absolute -top-2 -right-2 text-xs px-2 py-0.5 rounded-full bg-black/70 text-white';
     badge.textContent = `x${grupo.length}`;
     groupEl.appendChild(badge);
   }
-
-  // Click → abrir menú flotante
   groupEl.addEventListener("click", () => {
     mostrarMenuCartas(grupo);
   });
-
   cartasDiv.appendChild(groupEl);
-
-  // Animación inicial
   requestAnimationFrame(() => {
     cardEl.classList.remove('opacity-0', 'translate-y-5');
   });
 }
-
   contenedor_de_cartas.appendChild(cartasDiv);
 }
 
-
-// --- Menú flotante con blur y animación ---
 function mostrarMenuCartas(grupo) {
-  // Fondo oscuro con blur
   const overlay = document.createElement("div");
   overlay.className = "fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 opacity-0 transition-opacity duration-300";
-
-  // contenedor del menú
   const menu = document.createElement("div");
   menu.className = "relative bg-white rounded-xl p-4 grid grid-cols-2 gap-1 max-w-3xl shadow-2xl transform scale-90 opacity-0 transition-all duration-300";
-  // botón cerrar
   const closeBtn = document.createElement("button");
   closeBtn.textContent = "✖";
   closeBtn.className = "absolute -top-3 -right-5 bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg";
   closeBtn.addEventListener("click", () => cerrarMenu(overlay, menu));
   menu.appendChild(closeBtn);
-
-  // mostrar cada carta del grupo
   grupo.forEach(c => {
     const cardEl = document.createElement("div");
     cardEl.className = `border rounded-lg w-24 h-36 p-2 flex flex-col ${c.color}`;
@@ -196,7 +162,7 @@ function mostrarMenuCartas(grupo) {
       <div class="flex justify-between text-white font-bold">
         <span>${c.numero}</span>
       </div>
-      <div class="flex-1 flex items-center text-center justify-center text-sm text-white">
+      <div class="flex-1 flex items-center text-center justify-center text-xl text-white">
         ${c.palo.toUpperCase()}
       </div>
       <div class="flex justify-end text-white font-bold">
@@ -205,32 +171,23 @@ function mostrarMenuCartas(grupo) {
     `;
     menu.appendChild(cardEl);
   });
-
   overlay.appendChild(menu);
   document.body.appendChild(overlay);
-
-  // 🔹 Trigger animación entrada
   requestAnimationFrame(() => {
     overlay.classList.remove("opacity-0");
     menu.classList.remove("opacity-0", "scale-90");
   });
 }
-
-// --- Animación de salida ---
 function cerrarMenu(overlay, menu) {
   overlay.classList.add("opacity-0");
-  menu.classList.add("opacity-0", "scale-90");
-
-  setTimeout(() => overlay.remove(), 300); // esperar fin de transición
+  menu.classList.add("opacity-0", "scale-90")
+  setTimeout(() => overlay.remove(), 300)
 }
-
-
 function mostrar_tantos (repetidas) {
   contenedor_de_cartas.innerHTML = ''
   let cartas_tantos_div = document.createElement('div')
   cartas_tantos_div.className =
     'flex flex-wrap gap-4 mt-10 justify-center items-center md:px-7 mt-6'
-
   let titulo = document.createElement('h2')
     titulo.className =
     'sm:text-3xl text-blue-500 text-xl text-white text-center font-bold mt-8 mb-8 transform -translate-y-10 opacity-0 transition-all duration-500 ease-out'

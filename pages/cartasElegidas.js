@@ -87,53 +87,86 @@ function mostrar_cartas(cartas, peso) {
   const pesos = Object.keys(grupos).sort((a, b) => b - a);
 
   for (const p of pesos) {
-    const grupo = grupos[p];
-    const base = grupo[0]; // representativa
+  const grupo = grupos[p];
+  const base = grupo[0]; // representativa
 
-    const groupEl = document.createElement('div');
-    groupEl.className = 'relative w-20 h-32 cursor-pointer';
+  const groupEl = document.createElement('div');
+  groupEl.className = 'relative w-20 h-32 cursor-pointer';
 
-    // Decidir color: neutro si son varias y peso <= 9
-    let cardColor = (grupo.length > 1 && p <= 9) ? "bg-neutral-900" : base.color;
+  const cardEl = document.createElement('div');
+  cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col 
+                      opacity-0 translate-y-5 transition-all duration-500`;
 
-    // Carta representativa
-    const cardEl = document.createElement('div');
-    cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${cardColor} 
-                        opacity-0 translate-y-5 transition-all duration-500`;
+  // Si son varias y no son únicas → gradient dinámico
+  if (grupo.length > 1 && p <= 9) {
+    const colores = grupo.map(c => {
+      switch (c.palo) {
+        case "oro": return "#ca8a04";   // amarillo Tailwind bg-yellow-600
+        case "copa": return "#dc2626";  // rojo Tailwind bg-red-600
+        case "espada": return "#2563eb"; // azul Tailwind bg-blue-600
+        case "basto": return "#16a34a"; // verde Tailwind bg-green-600
+        default: return "#111827";      // gris oscuro
+      }
+    });
+  // calcular porcentaje de franja por palo
+  const step = 100 / colores.length;
+  const stops = colores.map((color, i) => {
+    const start = i * step;
+    const end = (i + 1) * step;
+    return `${color} ${start}% ${end}%`;
+  });
+    const gradient = `linear-gradient(135deg, ${stops.join(", ")})`;
+    cardEl.style.background = gradient;
+
     cardEl.innerHTML = `
       <div class="flex justify-between text-white font-bold">
         <span>${base.numero}</span>
       </div>
       <div class="flex-1 flex items-center text-center justify-center text-xs md:text-sm text-white">
-        ${grupo.length > 1 && p <= 9 ? "VARIAS" : base.palo.toUpperCase()}
+        VARIAS
       </div>
       <div class="flex justify-end text-white font-bold">
         <span>${base.numero}</span>
       </div>
     `;
-
-    groupEl.appendChild(cardEl);
-
-    // Badge con cantidad si hay más de una
-    if (grupo.length > 1) {
-      const badge = document.createElement('span');
-      badge.className = 'absolute -top-2 -right-2 text-xs px-2 py-0.5 rounded-full bg-black/70 text-white';
-      badge.textContent = `x${grupo.length}`;
-      groupEl.appendChild(badge);
-    }
-
-    // Evento click → abrir menú flotante
-    groupEl.addEventListener("click", () => {
-      mostrarMenuCartas(grupo);
-    });
-
-    cartasDiv.appendChild(groupEl);
-
-    // Animación inicial de cada carta
-    requestAnimationFrame(() => {
-      cardEl.classList.remove('opacity-0', 'translate-y-5');
-    });
+  } else {
+    // Caso normal → color propio
+    cardEl.classList.add(base.color);
+    cardEl.innerHTML = `
+      <div class="flex justify-between text-white font-bold">
+        <span>${base.numero}</span>
+      </div>
+      <div class="flex-1 flex items-center text-center justify-center text-xs md:text-sm text-white">
+        ${base.palo.toUpperCase()}
+      </div>
+      <div class="flex justify-end text-white font-bold">
+        <span>${base.numero}</span>
+      </div>
+    `;
   }
+
+  groupEl.appendChild(cardEl);
+
+  // Badge si son varias
+  if (grupo.length > 1) {
+    const badge = document.createElement('span');
+    badge.className = 'absolute -top-2 -right-2 text-xs px-2 py-0.5 rounded-full bg-black/70 text-white';
+    badge.textContent = `x${grupo.length}`;
+    groupEl.appendChild(badge);
+  }
+
+  // Click → abrir menú flotante
+  groupEl.addEventListener("click", () => {
+    mostrarMenuCartas(grupo);
+  });
+
+  cartasDiv.appendChild(groupEl);
+
+  // Animación inicial
+  requestAnimationFrame(() => {
+    cardEl.classList.remove('opacity-0', 'translate-y-5');
+  });
+}
 
   contenedor_de_cartas.appendChild(cartasDiv);
 }
@@ -147,12 +180,11 @@ function mostrarMenuCartas(grupo) {
 
   // contenedor del menú
   const menu = document.createElement("div");
-  menu.className = "relative bg-white rounded-xl p-6 flex flex-wrap gap-3 max-w-3xl shadow-2xl transform scale-90 opacity-0 transition-all duration-300";
-
+  menu.className = "relative bg-white rounded-xl p-4 grid grid-cols-2 gap-1 max-w-3xl shadow-2xl transform scale-90 opacity-0 transition-all duration-300";
   // botón cerrar
   const closeBtn = document.createElement("button");
   closeBtn.textContent = "✖";
-  closeBtn.className = "absolute -top-3 -right-3 bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg";
+  closeBtn.className = "absolute -top-3 -right-5 bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg";
   closeBtn.addEventListener("click", () => cerrarMenu(overlay, menu));
   menu.appendChild(closeBtn);
 

@@ -59,50 +59,140 @@ let palos = [
 ]
 let contenedor_de_cartas = document.getElementById('contenedor-de-cartas')
 
-function mostrar_cartas (cartas, peso) {
-  contenedor_de_cartas.innerHTML = ''
-    let cartasDiv = document.createElement('div')
-    cartasDiv.className =
-      'flex flex-wrap gap-2 justify-center items-center md:px-7'
-    cartas
-      .filter(c => c.peso <= peso)
-      .sort((a, b) => b.peso - a.peso)
-      .forEach(num => {
-        if (peso === 0) {
-          let cardEl = document.createElement('div')
-          cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color} 
-                      opacity-0 translate-y-5 transition-all duration-500`
+function mostrar_cartas(cartas, peso) {
+  contenedor_de_cartas.innerHTML = '';
 
-          cardEl.innerHTML = `<p class="text-center text-white font-semibold items-center justify-center">No le gana a ninguna</p>`
+  const cartasDiv = document.createElement('div');
+  cartasDiv.className = 'flex flex-wrap gap-3 justify-center items-start md:px-7';
 
-          cartasDiv.appendChild(cardEl)
-          requestAnimationFrame(() => {
-            cardEl.classList.remove('opacity-0', 'translate-y-5')
-          })
-        } else if (num.peso < peso) {
-          let cardEl = document.createElement('div')
-          cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${num.color} 
-                      opacity-0 translate-y-5 transition-all duration-500`
-
-          cardEl.innerHTML = `
-    <div class="flex justify-between text-white font-bold">
-      <span>${num.numero}</span>
-    </div>
-    <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
-      ${num.palo.toUpperCase()}
-    </div>
-    <div class="flex justify-end text-white font-bold">
-      <span>${num.numero}</span>
-    </div>
-    `
-          cartasDiv.appendChild(cardEl)
-          requestAnimationFrame(() => {
-            cardEl.classList.remove('opacity-0', 'translate-y-5')
-          })
-        }
-      })
-    contenedor_de_cartas.appendChild(cartasDiv)
+  // Caso especial: no le gana a ninguna
+  if (peso === 0) {
+    const msg = document.createElement('div');
+    msg.className = 'border rounded-lg w-40 p-3 text-center bg-gray-800 text-white';
+    msg.textContent = 'No le gana a ninguna';
+    cartasDiv.appendChild(msg);
+    contenedor_de_cartas.appendChild(cartasDiv);
+    return;
   }
+
+  // Filtrar y ordenar
+  const filtradas = cartas.filter(c => c.peso < peso).sort((a, b) => b.peso - a.peso);
+
+  // Agrupar por peso
+  const grupos = {};
+  for (const c of filtradas) {
+    (grupos[c.peso] ??= []).push(c);
+  }
+
+  const pesos = Object.keys(grupos).sort((a, b) => b - a);
+
+  for (const p of pesos) {
+    const grupo = grupos[p];
+    const base = grupo[0]; // representativa
+
+    const groupEl = document.createElement('div');
+    groupEl.className = 'relative w-20 h-32 cursor-pointer';
+
+    // Decidir color: neutro si son varias y peso <= 9
+    let cardColor = (grupo.length > 1 && p <= 9) ? "bg-neutral-900" : base.color;
+
+    // Carta representativa
+    const cardEl = document.createElement('div');
+    cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${cardColor} 
+                        opacity-0 translate-y-5 transition-all duration-500`;
+    cardEl.innerHTML = `
+      <div class="flex justify-between text-white font-bold">
+        <span>${base.numero}</span>
+      </div>
+      <div class="flex-1 flex items-center text-center justify-center text-xs md:text-sm text-white">
+        ${grupo.length > 1 && p <= 9 ? "VARIAS" : base.palo.toUpperCase()}
+      </div>
+      <div class="flex justify-end text-white font-bold">
+        <span>${base.numero}</span>
+      </div>
+    `;
+
+    groupEl.appendChild(cardEl);
+
+    // Badge con cantidad si hay más de una
+    if (grupo.length > 1) {
+      const badge = document.createElement('span');
+      badge.className = 'absolute -top-2 -right-2 text-xs px-2 py-0.5 rounded-full bg-black/70 text-white';
+      badge.textContent = `x${grupo.length}`;
+      groupEl.appendChild(badge);
+    }
+
+    // Evento click → abrir menú flotante
+    groupEl.addEventListener("click", () => {
+      mostrarMenuCartas(grupo);
+    });
+
+    cartasDiv.appendChild(groupEl);
+
+    // Animación inicial de cada carta
+    requestAnimationFrame(() => {
+      cardEl.classList.remove('opacity-0', 'translate-y-5');
+    });
+  }
+
+  contenedor_de_cartas.appendChild(cartasDiv);
+}
+
+
+// --- Menú flotante con blur y animación ---
+function mostrarMenuCartas(grupo) {
+  // Fondo oscuro con blur
+  const overlay = document.createElement("div");
+  overlay.className = "fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 opacity-0 transition-opacity duration-300";
+
+  // contenedor del menú
+  const menu = document.createElement("div");
+  menu.className = "relative bg-white rounded-xl p-6 flex flex-wrap gap-3 max-w-3xl shadow-2xl transform scale-90 opacity-0 transition-all duration-300";
+
+  // botón cerrar
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "✖";
+  closeBtn.className = "absolute -top-3 -right-3 bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg";
+  closeBtn.addEventListener("click", () => cerrarMenu(overlay, menu));
+  menu.appendChild(closeBtn);
+
+  // mostrar cada carta del grupo
+  grupo.forEach(c => {
+    const cardEl = document.createElement("div");
+    cardEl.className = `border rounded-lg w-24 h-36 p-2 flex flex-col ${c.color}`;
+    cardEl.innerHTML = `
+      <div class="flex justify-between text-white font-bold">
+        <span>${c.numero}</span>
+      </div>
+      <div class="flex-1 flex items-center text-center justify-center text-sm text-white">
+        ${c.palo.toUpperCase()}
+      </div>
+      <div class="flex justify-end text-white font-bold">
+        <span>${c.numero}</span>
+      </div>
+    `;
+    menu.appendChild(cardEl);
+  });
+
+  overlay.appendChild(menu);
+  document.body.appendChild(overlay);
+
+  // 🔹 Trigger animación entrada
+  requestAnimationFrame(() => {
+    overlay.classList.remove("opacity-0");
+    menu.classList.remove("opacity-0", "scale-90");
+  });
+}
+
+// --- Animación de salida ---
+function cerrarMenu(overlay, menu) {
+  overlay.classList.add("opacity-0");
+  menu.classList.add("opacity-0", "scale-90");
+
+  setTimeout(() => overlay.remove(), 300); // esperar fin de transición
+}
+
+
 function mostrar_tantos (repetidas) {
   contenedor_de_cartas.innerHTML = ''
   let cartas_tantos_div = document.createElement('div')

@@ -154,6 +154,11 @@ function mostrarMenuCartas(grupo) {
   closeBtn.textContent = "✖";
   closeBtn.className = "absolute -top-3 -right-5 bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg";
   closeBtn.addEventListener("click", () => cerrarMenu(overlay, menu));
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) {
+      overlay.remove();
+    }
+  });
   menu.appendChild(closeBtn);
   grupo.forEach(c => {
     const cardEl = document.createElement("div");

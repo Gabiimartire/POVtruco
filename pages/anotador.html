@@ -6,10 +6,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <title>Anotador</title>
 </head>
-<body class="bg-gray-800 m-0 p-0 flex flex-col">
-
-  <!-- Player Scores -->
-  <div class="flex w-full h-20 border-b border-gray-700">
+<body class="justify-center bg-gray-800 m-0 p-0 flex flex-col">
+  <div class="flex w-full border-b border-gray-700">
     <div class="w-1/2 flex items-center justify-center border-r border-gray-700 text-white">
       <h2 class="text-center text-3xl">Player 1: <span class="text-4xl" id="player1Score">0</span></h2>
     </div>
@@ -17,22 +15,19 @@
       <h2 class="text-center text-3xl">Player 2: <span class="text-4xl" id="player2Score">0</span></h2>
     </div>
   </div>
-<div class="flex flex-row gap-2 p-1 flex-1 min-h-0">
-  <div id="scoreboardP1" class="flex flex-col justify-evenly items-center bg-red-500 text-white w-1/2 rounded p-1 min-h-0">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box1">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box2">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box3">
+<div class="flex gap-2 p-1 ">
+  <div id="scoreboardP1" class="flex flex-col items-center bg-red-500 text-white w-1/2 rounded p-1 min-h-0">
+    <img src="../img/fosforo0.png" class=" w-20 h-20" id="box1">
+    <img src="../img/fosforo0.png" class=" w-20 h-20" id="box2">
+    <img src="../img/fosforo0.png" class=" w-20 h-20" id="box3">
   </div>
-  <div id="scoreboardP2" class="flex flex-col justify-evenly items-center bg-red-500 text-white w-1/2 rounded p-1 min-h-0">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box1_2">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box2_2">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box3_2">
+  <div id="scoreboardP2" class=" flex flex-col items-center bg-red-500 text-white w-1/2 rounded p-1 min-h-0">
+    <img src="../img/fosforo0.png" class=" w-20 h-20" id="box1_2">
+    <img src="../img/fosforo0.png" class=" w-20 h-20" id="box2_2">
+    <img src="../img/fosforo0.png" class=" w-20 h-20" id="box3_2">
   </div>
 </div>
-
-
-  <!-- Buttons -->
-  <div class="flex absolute bottom-0 right-0 left-0 justify-center gap-3 bg-gray-800 py-2">
+  <div class="flex justify-center gap-3">
     <button id="resta1" class="w-32 h-10 bg-purple-600 text-white rounded">Sacar 1</button>
     <button id="resta2" class="w-32 h-10 bg-purple-600 text-white rounded">Sacar 1</button>
   </div>

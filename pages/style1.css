@@ -1,0 +1,23 @@
+#scoreboardP1, #scoreboardP2{
+    width: 50% !important;
+
+}
+#scoreboardP1{
+    border-right: 1px solid black;
+}
+#scoreboardP2{
+    border-left: 1px solid black;
+}
+
+.scoreboardContainer{
+    height: 80vh;
+}
+
+.box{
+    width: 5rem !important;
+    height: 5rem !important;
+    margin: auto !important;
+}
+#img1{
+    width: 5rem;
+}

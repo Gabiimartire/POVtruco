@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="../img/fosforo5.png"/>
+  <link rel="stylesheet" href="./style1.css">
+  <title>Anotador</title>
+</head>
+<body class="h-screen w-screen bg-gray-800 m-0 p-0 flex flex-col justify-between">
+  <div class="flex w-full">
+    <div id="player1" class="w-1/2 py-10 bg-gray-800 text-white flex items-center justify-center border-r border-b border-gray-700">
+      <h2 class="text-center leading-none">Player 1: <span id="player1Score">0</span></h2>
+    </div>
+    <div id="player2" class="w-1/2 py-10 bg-gray-800 text-white flex items-center justify-center border-b border-gray-700">
+      <h2 class="text-center leading-none">Player 2: <span id="player2Score">0</span></h2>
+    </div>
+  </div>
+  <div class="flex h-4/6 gap-2 px-1">
+    <div id="scoreboardP1" class="flex flex-col gap-5 bg-red-500 text-white px-7 w-1/2">
+      <img src="../img/fosforo0.png" class="w-27 h-27 my-7 mx-auto" id="box1">
+      <img src="../img/fosforo0.png" class="w-27 h-27 my-7 mx-auto" id="box2">
+      <img src="../img/fosforo0.png" class="w-27 h-27 my-7 mx-auto" id="box3">
+    </div>
+    <div id="scoreboardP2" class="flex flex-col gap-5 bg-red-500 text-white px-7 w-1/2">
+      <img src="../img/fosforo0.png" class="w-27 h-27 my-7 mx-auto" id="box1_2">
+      <img src="../img/fosforo0.png" class="w-27 h-27 my-7 mx-auto" id="box2_2">
+      <img src="../img/fosforo0.png" class="w-27 h-27 my-7 mx-auto" id="box3_2">
+    </div>
+  </div>
+  <div class="flex justify-center gap-4 bg-gray-800 py-5">
+    <button id="resta1" class="w-40 h-12 bg-purple-600 text-white rounded-lg">Sacar 1</button>
+    <button id="resta2" class="w-40 h-12 bg-purple-600 text-white rounded-lg">Sacar 1</button>
+  </div>
+
+  <script src="./anotador.js"></script>
+</body>
+</html>

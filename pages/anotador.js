@@ -44,9 +44,7 @@ const fosforos = [
 
 ]
 function actualizarFosforos(score, boxP) {
-  // Reset
   boxP.forEach(b => b.src = fosforos[0].img);
-
   if (score <= 5) {
     boxP[0].src = fosforos[score].img;
   } else if (score <= 10) {

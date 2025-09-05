@@ -109,3 +109,18 @@ menos1player2.addEventListener('click', function(){
   menos1(player2Score, boxP2)
   buenasYmalas(player2Score, scoreboardP2)
 })
+const reset = document.getElementById("reset")
+reset.addEventListener("click", function(){
+  let seguro = confirm("¿Estás seguro que quieres reiniciar el marcador?")
+  if(!seguro){
+    return
+  }
+  else if(seguro){
+    player1Score.innerHTML = "0"
+    player2Score.innerHTML = "0"
+    actualizarFosforos(0, boxP1)
+    actualizarFosforos(0, boxP2)
+    buenasYmalas(player1Score, scoreboardP1)
+    buenasYmalas(player2Score, scoreboardP2)
+  }
+})

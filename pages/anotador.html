@@ -5,34 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://cdn.tailwindcss.com"></script>
   <title>Anotador</title>
-  <style>
-    /* Forzar que el body nunca exceda la altura real del viewport en iOS */
-    body {
-      max-height: 100dvh;
-    }
-  </style>
 </head>
 <body class="bg-gray-800 m-0 p-0 flex flex-col">
 
   <!-- Player Scores -->
-  <div class="flex w-full h-[10%] border-b border-gray-700">
+  <div class="flex w-full h-20 border-b border-gray-700">
     <div class="w-1/2 flex items-center justify-center border-r border-gray-700 text-white">
-      <h2 class="text-center">Player 1: <span id="player1Score">0</span></h2>
+      <h2 class="text-center text-3xl">Player 1: <span class="text-4xl" id="player1Score">0</span></h2>
     </div>
-    <div class="w-1/2 flex items-center justify-center text-white">
-      <h2 class="text-center">Player 2: <span id="player2Score">0</span></h2>
+    <div class="w-1/2 flex items-center justify-center border-r border-gray-700 text-white">
+      <h2 class="text-center text-3xl">Player 2: <span class="text-4xl" id="player2Score">0</span></h2>
     </div>
   </div>
 <div class="flex flex-row gap-2 p-1 flex-1 min-h-0">
   <div id="scoreboardP1" class="flex flex-col justify-evenly items-center bg-red-500 text-white w-1/2 rounded p-1 min-h-0">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain" id="box1">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain" id="box2">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain" id="box3">
+    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box1">
+    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box2">
+    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box3">
   </div>
   <div id="scoreboardP2" class="flex flex-col justify-evenly items-center bg-red-500 text-white w-1/2 rounded p-1 min-h-0">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain" id="box1_2">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain" id="box2_2">
-    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain" id="box3_2">
+    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box1_2">
+    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box2_2">
+    <img src="../img/fosforo0.png" class="flex-1 w-auto max-h-full object-contain py-10" id="box3_2">
   </div>
 </div>
 

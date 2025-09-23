@@ -2,7 +2,13 @@ let contenedor_de_cartas = document.getElementById("contenedor-de-cartas")
 window.addEventListener("DOMContentLoaded", () => {
   document.body.classList.add("loaded")
 })
-
+const sonidoBajar = new Audio("../sounds/bajar.wav");
+sonidoBajar.load()
+const sonidoSubir = new Audio("../sounds/subir.wav");
+sonidoSubir.load()
+const sonidoReset = new Audio("../sounds/reset.wav");
+sonidoReset.load()
+const sonidoWarning = new Audio("../sounds/warning.mp3");
 //cartas.js 
   const palos = [
   {id:'oro', color:'bg-yellow-600', colorhexa:'#ca8a04'},
@@ -122,6 +128,7 @@ contenedor_de_cartas.addEventListener('click', (e) => {
         cartas_seleccionadas.splice(index, 1)
         carta.classList.remove('seleccionada', 'ring-4', 'ring-green-800')
         carta.style.transform = 'translateY(0) scale(1)'
+        sonidoBajar.play()
         toasty("Quitada", card.numero, card.palo, card.colorhexa)
     } else {
         if (cartas_seleccionadas.length < 3) {
@@ -129,8 +136,10 @@ contenedor_de_cartas.addEventListener('click', (e) => {
             carta.classList.add('seleccionada', 'ring-4', 'ring-green-800')
             carta.style.transform = 'translateY(-20px) scale(1.2)'
             carta.style.transition = 'transform 0.3s'
+            sonidoSubir.play();
             toasty("Agregada", card.numero, card.palo, card.colorhexa)
         } else {
+            sonidoWarning.play()
             Swal.fire("Ya tenes 3 cartas, quita alguna para poder elegir otra")
         }
     }
@@ -140,6 +149,7 @@ contenedor_de_cartas.addEventListener('click', (e) => {
             document.querySelectorAll('.carta.seleccionada').forEach(card =>{            
             card.classList.remove('seleccionada','ring-4', 'ring-green-800')
             card.style.transform = 'translateY(0) scale(1)'
+            sonidoReset.play()
           })
           cartas_seleccionadas = []
            Toastify({
@@ -161,6 +171,7 @@ contenedor_de_cartas.addEventListener('click', (e) => {
         })
 document.getElementById("btn-aceptar").addEventListener("click", () => {
   if (cartas_seleccionadas.length !== 3) {
+    sonidoWarning.play();
     Swal.fire("Debes seleccionar exactamente 3 cartas")
     return
   }

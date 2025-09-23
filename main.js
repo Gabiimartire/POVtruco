@@ -1,21 +1,23 @@
-let contenedor_de_cartas = document.getElementById("contenedor-de-cartas");
+let contenedor_de_cartas = document.getElementById("contenedor-de-cartas")
 window.addEventListener("DOMContentLoaded", () => {
-  document.body.classList.add("loaded");
-});
-let palos = [
+  document.body.classList.add("loaded")
+})
+
+//cartas.js 
+  const palos = [
   {id:'oro', color:'bg-yellow-600', colorhexa:'#ca8a04'},
   {id:'copa', color:'bg-red-600', colorhexa:'#E53935'},
   {id:'espada', color:'bg-blue-600', colorhexa:'#2563EB'},
   {id:'basto', color:'bg-green-600', colorhexa:'#22C55E'}
-];
-let numeros_validos = [1,2,3,4,5,6,7,10,11,12];
-let cartas_especiales = new Map([
+]
+const numeros_validos = [1,2,3,4,5,6,7,10,11,12]
+const cartas_especiales = new Map([
   ["1-espada", 13],
   ["1-basto", 12],
   ["7-espada", 11],
   ["7-oro", 10]
-]);
-let cartas_comunes = {   
+])
+const cartas_comunes = {   
     3: 9,
     2: 8,
     1: 7,
@@ -27,7 +29,7 @@ let cartas_comunes = {
     5: 1,
     4: 0
 }
-let envido = {
+const envido = {
   1:1
   ,2:2
   ,3:3
@@ -39,84 +41,105 @@ let envido = {
   ,11:0
   ,12:0
 }
-        function toasty(string, num, palo, color){
-           Toastify({
-            text: `${string}: ${num} de  ${palo}`,
-            duration: 2000,
-            newWindow: true,
-            gravity: "top",
-            position: "left",
-            stopOnFocus: true, 
-            style: {
-              background: `${color}`,
-              width: "8em",
-              height: "5rem",
-              fontSize:"1.3rem",
-              borderRadius:"1rem",
-            },
-            onClick: function(){}
-          }).showToast();
-        }
-let cartas_seleccionadas = [];
-let mazo = [];
-function mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros) {
+function crear_mazo(palos, numeros, cartasEspeciales, envido, cartasComunes){
+  let mazo = []
   palos.forEach(palo => {
-    let paloDiv = document.createElement('div');
-    paloDiv.className = "mb-6";
-    let titulo = document.createElement('h2');
-    titulo.textContent = palo.id.toUpperCase();
-    titulo.className = "text-xl text-white text-center mt-2 font-bold mb-2";
-    paloDiv.appendChild(titulo);
-    let cartasDiv = document.createElement('div');
-    cartasDiv.className = "flex flex-wrap gap-2 justify-center items-center md:px-7";
-    numeros.forEach(num => {
-      let cardEl = document.createElement('div');
-      cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${palo.color}`;
+    numeros.forEach(num => {   
+        let clave = `${num}-${palo.id}`
+        let peso = cartas_especiales.has(clave) 
+                    ? cartas_especiales.get(clave) 
+                    : cartas_comunes[num]
+        mazo.push({ numero: num, palo: palo.id, peso: peso, color: palo.color, colorhexa:palo.colorhexa, envido: envido[num] })
+    })
+  })
+  return mazo
+}
+const mazo = crear_mazo(palos, numeros_validos, cartas_especiales, envido, cartas_comunes)
+// fin cartas/js
+
+
+console.log(mazo)
+function toasty(string, num, palo, color){      
+    Toastify({
+        text: `${string}: ${num} de  ${palo}`,
+        duration: 2000,
+        newWindow: true,
+        gravity: "top",
+        position: "left",
+        stopOnFocus: true, 
+        style: {
+        background: `${color}`,
+        width: "8em",
+        height: "5rem",
+        fontSize:"1.3rem",
+        borderRadius:"1rem",
+    },
+    onClick: function(){}
+  }).showToast()
+}
+let cartas_seleccionadas = []
+// render.js
+function mostrar_cartas(mazo,contenedor_de_cartas){
+  mazo.forEach(carta => {
+/*    let cartasDiv = document.createElement('div')
+    cartasDiv.className = "flex flex-wrap gap-2 justify-center items-center md:px-7 cartita"*/
+      let cardEl = document.createElement('div')
+      cardEl.className = `border rounded-lg w-20 h-32 p-2 flex flex-col ${carta.color}`
+      cardEl.classList.add("carta")
       cardEl.innerHTML = `
         <div class="flex justify-between text-white font-bold">
-          <span>${num}</span>
+          <span>${carta.numero}</span>
         </div>
         <div class="flex-1 flex items-center text-center justify-center text-lg text-white">
-          ${palo.id.toUpperCase()}
+          ${carta.palo.toUpperCase()}
         </div>
         <div class="flex justify-end text-white font-bold">
-          <span>${num}</span>
+          <span>${carta.numero}</span>
         </div>`
-      let clave = `${num}-${palo.id}`;
-      let peso = cartas_especiales.has(clave) 
-                  ? cartas_especiales.get(clave) 
-                  : cartas_comunes[num];
-      cardEl.dataset.peso = peso;
-      mazo.push({ numero: num, palo: palo.id, peso: peso, color: palo.color, envido: envido[num] });
-      cardEl.addEventListener('click', () => {
-      cardEl.classList.toggle('ring-4');
-      cardEl.classList.toggle('ring-green-800');
-        let carta = { numero: num, palo: palo.id, peso: peso, color: palo.color,colorhexa:palo.colorhexa , envido: envido[num]};
-        let index = cartas_seleccionadas.findIndex(c => c.numero === carta.numero && c.palo === carta.palo)
-      
-        if (index === -1) {
-          if (cartas_seleccionadas.length < 3) {
-          cartas_seleccionadas.push(carta);
-          toasty("Agregada", carta.numero, carta.palo, carta.colorhexa)
-          }
-          else{
-            alert("Ya tenes 3 cartas, quita alguna para poder elegir otra")
-          }
-          } else {
-            cartas_seleccionadas.splice(index, 1);
-            toasty("Quitada", carta.numero, carta.palo, carta.colorhexa)
-          }
-        });
-        cartasDiv.appendChild(cardEl);
-      });
+      cardEl.dataset.peso = carta.peso
+      cardEl.dataset.numero = carta.numero
+      cardEl.dataset.palo = carta.palo
+      cardEl.dataset.colorhexa = carta.colorhexa
+      cardEl.dataset.color = carta.color
+      cardEl.dataset.envido = carta.envido
+      contenedor_de_cartas.appendChild(cardEl)
+  })
+}
+contenedor_de_cartas.addEventListener('click', (e) => {
+    const carta = e.target.closest('.carta')
+    if (!carta) return
 
-    paloDiv.appendChild(cartasDiv);
-    contenedor_de_cartas.appendChild(paloDiv);
-  });
-        document.getElementById("btn-reset").addEventListener("click", () =>{
-          document.querySelectorAll('.ring-green-800').forEach(card =>{            
-          card.classList.remove('ring-4', 'ring-green-800')
-          console.log(card)
+    let card = { 
+        numero: carta.dataset.numero, 
+        palo: carta.dataset.palo, 
+        peso: carta.dataset.peso, 
+        color: carta.dataset.color, 
+        colorhexa: carta.dataset.colorhexa,
+        envido: carta.dataset.envido
+    }
+    let index = cartas_seleccionadas.findIndex(c => c.numero === card.numero && c.palo === card.palo)
+    if (index !== -1) {
+        cartas_seleccionadas.splice(index, 1)
+        carta.classList.remove('seleccionada', 'ring-4', 'ring-green-800')
+        carta.style.transform = 'translateY(0) scale(1)'
+        toasty("Quitada", card.numero, card.palo, card.colorhexa)
+    } else {
+        if (cartas_seleccionadas.length < 3) {
+            cartas_seleccionadas.push(card)
+            carta.classList.add('seleccionada', 'ring-4', 'ring-green-800')
+            carta.style.transform = 'translateY(-20px) scale(1.2)'
+            carta.style.transition = 'transform 0.3s'
+            toasty("Agregada", card.numero, card.palo, card.colorhexa)
+        } else {
+            Swal.fire("Ya tenes 3 cartas, quita alguna para poder elegir otra")
+        }
+    }
+})
+
+          document.getElementById("btn-reset").addEventListener("click", () =>{
+            document.querySelectorAll('.carta.seleccionada').forEach(card =>{            
+            card.classList.remove('seleccionada','ring-4', 'ring-green-800')
+            card.style.transform = 'translateY(0) scale(1)'
           })
           cartas_seleccionadas = []
            Toastify({
@@ -134,22 +157,24 @@ function mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros) {
               borderRadius:"1rem",
             },
             onClick: function(){}
-          }).showToast();
+          }).showToast()
         })
-};
 document.getElementById("btn-aceptar").addEventListener("click", () => {
   if (cartas_seleccionadas.length !== 3) {
-    alert("Debes seleccionar exactamente 3 cartas");
-    return;
+    Swal.fire("Debes seleccionar exactamente 3 cartas")
+    return
   }
+  // alertas js
 
-  // Guardar en sessionStorage
-  sessionStorage.setItem("cartas", JSON.stringify(cartas_seleccionadas));
-  sessionStorage.setItem("mazo", JSON.stringify(mazo));
+  // fin alertas js
+  sessionStorage.setItem("cartas", JSON.stringify(cartas_seleccionadas))
+  sessionStorage.setItem("mazo", JSON.stringify(mazo))
 
-document.body.classList.add("fade-out");
+document.body.classList.add("fade-out")
 setTimeout(() => {
-  window.location.href = "cartasElegidas.html";
-}, 200);
-});
-mostrar_cartas(mazo,contenedor_de_cartas, palos, numeros_validos);
+  window.location.href = "cartasElegidas.html"
+}, 200)
+})
+
+//fin render.js
+mostrar_cartas(mazo,contenedor_de_cartas)

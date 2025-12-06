@@ -206,7 +206,7 @@ function mostrar_tantos (repetidas) {
   }, 100)
   let envido = 0
   if (repetidas.length > 1) {
-    envido = repetidas[0].envido + repetidas[1].envido + 20
+    envido = parseInt(repetidas[0].envido) + parseInt(repetidas[1].envido) + 20
     titulo.innerHTML = `Con estas 2 cartas tenes <span class="text-white text-2xl sm:text-3xl">${envido}</span> para el envido`
   } else {
     titulo.innerHTML = `Con esta carta tenes ${repetidas[0].envido} para el envido`

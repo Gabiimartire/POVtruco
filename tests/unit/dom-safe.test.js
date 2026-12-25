@@ -111,6 +111,7 @@ describe('dom.js — Renderizado seguro anti-XSS (US3)', () => {
     const archivosUI = [
       'src/ui/dom.js',
       'src/ui/app.js',
+      'src/ui/views/inicio-view.js',
       'src/ui/views/selector-view.js',
       'src/ui/views/evaluacion-view.js',
       'src/ui/views/anotador-view.js',

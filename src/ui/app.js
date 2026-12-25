@@ -8,27 +8,24 @@ import { crearMesaStore, VISTAS_MESA } from '../adapters/mesa-store.js';
 import { crearControladorAudio } from '../adapters/audio-controller.js';
 import { sanitizarAvisoUI } from '../adapters/presentation-formatter.js';
 import { crearElemento, reemplazarContenido } from './dom.js';
+import { renderInicioView } from './views/inicio-view.js';
 import { renderSelectorView } from './views/selector-view.js';
 import { renderEvaluacionView } from './views/evaluacion-view.js';
 import { renderAnotadorView } from './views/anotador-view.js';
 
-/** @type {Readonly<Record<'selector' | 'evaluacion' | 'anotador', string>>} */
-const ETIQUETAS_VISTA = Object.freeze({
-  selector: 'Selector',
-  evaluacion: 'Evaluación',
-  anotador: 'Anotador',
-});
-
 /**
- * Interpreta un hash de URL (#selector, #evaluacion, #anotador) en una vista válida o null.
+ * Interpreta un hash de URL (#inicio, #selector, #evaluacion, #anotador) en una vista válida o null.
  * @param {string | undefined} hash
- * @returns {'selector' | 'evaluacion' | 'anotador' | null}
+ * @returns {'inicio' | 'selector' | 'evaluacion' | 'anotador' | null}
  */
 function parsearVistaDesdeHash(hash) {
   if (typeof hash !== 'string') {
     return null;
   }
   const limpio = hash.replace(/^#/, '').trim().toLowerCase();
+  if (limpio === 'inicio') {
+    return 'inicio';
+  }
   return VISTAS_MESA.includes(/** @type {any} */ (limpio))
     ? /** @type {'selector' | 'evaluacion' | 'anotador'} */ (limpio)
     : null;
@@ -40,7 +37,7 @@ function parsearVistaDesdeHash(hash) {
  * @param {{
  *   storage?: Storage | { getItem: Function, setItem: Function, removeItem?: Function } | null,
  *   audioFactory?: (src: string) => any,
- *   vistaInicial?: 'selector' | 'evaluacion' | 'anotador'
+ *   vistaInicial?: 'inicio' | 'selector' | 'evaluacion' | 'anotador'
  * }} [opciones]
  */
 export function mountMesaApp(root, opciones = {}) {
@@ -53,7 +50,12 @@ export function mountMesaApp(root, opciones = {}) {
       ? parsearVistaDesdeHash(globalThis.location.hash)
       : null;
 
-  const vistaInicial = opciones.vistaInicial ?? vistaDesdeHash ?? 'selector';
+  const vistaSolicitada = opciones.vistaInicial ?? vistaDesdeHash ?? 'inicio';
+  let mostrarPortada = vistaSolicitada === 'inicio';
+
+  const vistaStoreInicial =
+    vistaSolicitada === 'inicio' ? 'selector' : vistaSolicitada;
+
   const audio = crearControladorAudio(
     opciones.audioFactory ? { crearAudio: opciones.audioFactory } : undefined
   );
@@ -61,13 +63,13 @@ export function mountMesaApp(root, opciones = {}) {
   const store = crearMesaStore({
     storage: opciones.storage,
     audio,
-    vistaInicial,
+    vistaInicial: vistaStoreInicial,
   });
 
-  const navContenedor = crearElemento('nav', {
-    clase: 'mesa-nav',
-    atributos: { 'aria-label': 'Secciones de la mesa' },
-  });
+  /** @type {'ninguno' | 'mata' | 'envido' | 'senas'} */
+  let panelEvaluacionActivo = 'ninguno';
+  /** @type {string | null} */
+  let ultimaManoEvaluadaClave = null;
 
   const avisoContenedor = crearElemento('div', {
     clase: 'aviso-region',
@@ -79,16 +81,6 @@ export function mountMesaApp(root, opciones = {}) {
   });
 
   const shell = crearElemento('div', { clase: 'mesa-shell' }, [
-    crearElemento('header', { clase: 'mesa-header' }, [
-      crearElemento('div', { clase: 'marca-bloque' }, [
-        crearElemento('h1', { clase: 'marca-titulo', texto: 'POVtruco' }),
-        crearElemento('p', {
-          clase: 'marca-subtitulo',
-          texto: 'Asistente local de Truco argentino',
-        }),
-      ]),
-      navContenedor,
-    ]),
     avisoContenedor,
     vistaContenedor,
   ]);
@@ -109,30 +101,46 @@ export function mountMesaApp(root, opciones = {}) {
     }
   }
 
+  function irAInicio() {
+    mostrarPortada = true;
+    panelEvaluacionActivo = 'ninguno';
+    renderizar(store.obtenerEstado());
+  }
+
+  function irAVista(vista) {
+    mostrarPortada = false;
+    if (vista === 'evaluacion') {
+      panelEvaluacionActivo = 'ninguno';
+    }
+    if (store.obtenerEstado().vistaActiva === vista) {
+      renderizar(store.obtenerEstado());
+    } else {
+      store.navegarA(vista);
+    }
+  }
+
+  function cambiarPanelEvaluacion(nuevoPanel) {
+    panelEvaluacionActivo = nuevoPanel;
+    renderizar(store.obtenerEstado());
+  }
+
   function renderizar(estado) {
-    const botonesNav = VISTAS_MESA.map((vista) => {
-      const activa = estado.vistaActiva === vista;
-      const etiqueta =
-        vista === 'evaluacion' && estado.manoConfirmada
-          ? `${ETIQUETAS_VISTA[vista]} (3)`
-          : ETIQUETAS_VISTA[vista];
+    const claveMano = estado.manoConfirmada
+      ? estado.manoConfirmada.map((c) => c.id).join('|')
+      : null;
+    if (claveMano !== ultimaManoEvaluadaClave) {
+      ultimaManoEvaluadaClave = claveMano;
+      panelEvaluacionActivo = 'ninguno';
+    }
 
-      return crearElemento('button', {
-        clase: `nav-btn${activa ? ' activa' : ''}`,
-        type: 'button',
-        texto: etiqueta,
-        atributos: {
-          'aria-current': activa ? 'page' : null,
-        },
-        eventos: {
-          click: () => store.navegarA(vista),
-        },
-      });
-    });
+    const pantallaActiva = mostrarPortada ? 'inicio' : estado.vistaActiva;
+    shell.className = `mesa-shell tema-${pantallaActiva}`;
 
-    reemplazarContenido(navContenedor, botonesNav);
+    if (typeof globalThis.document !== 'undefined' && globalThis.document.body) {
+      globalThis.document.body.className = `body-${pantallaActiva}`;
+    }
 
-    if (estado.aviso) {
+    if (!mostrarPortada && estado.aviso) {
       reemplazarContenido(
         avisoContenedor,
         crearElemento('p', {
@@ -145,22 +153,41 @@ export function mountMesaApp(root, opciones = {}) {
     }
 
     let nodoVista;
-    if (estado.vistaActiva === 'evaluacion') {
-      nodoVista = renderEvaluacionView(store, estado);
+    if (mostrarPortada) {
+      nodoVista = renderInicioView({
+        onComenzar: () => irAVista('selector'),
+        onAnotador: () => irAVista('anotador'),
+      });
+    } else if (estado.vistaActiva === 'evaluacion') {
+      nodoVista = renderEvaluacionView(store, estado, {
+        panelActivo: panelEvaluacionActivo,
+        onCambiarPanel: cambiarPanelEvaluacion,
+        onIrAInicio: irAInicio,
+      });
     } else if (estado.vistaActiva === 'anotador') {
-      nodoVista = renderAnotadorView(store, estado);
+      nodoVista = renderAnotadorView(store, estado, {
+        onIrAInicio: irAInicio,
+        onIrASelector: () => irAVista('selector'),
+      });
     } else {
-      nodoVista = renderSelectorView(store, estado);
+      nodoVista = renderSelectorView(store, estado, {
+        onIrAInicio: irAInicio,
+      });
     }
 
     reemplazarContenido(vistaContenedor, nodoVista);
-    sincronizarHash(estado.vistaActiva);
+    sincronizarHash(pantallaActiva);
   }
 
   const onHashChange = () => {
     const vistaHash = parsearVistaDesdeHash(globalThis.location?.hash);
-    if (vistaHash) {
-      store.navegarA(vistaHash);
+    if (!vistaHash) {
+      return;
+    }
+    if (vistaHash === 'inicio') {
+      irAInicio();
+    } else {
+      irAVista(vistaHash);
     }
   };
 

@@ -1,102 +1,105 @@
 /**
  * @module ui/views/anotador-view
- * Vista segura del anotador interactivo 0–30 (malas 0–15, buenas 16–30, fósforos con alt,
- * deshacer paso a paso, reinicio y control de silencio de audio).
+ * Vista segura del anotador interactivo 0–30 (malas 0–15 en rojo, buenas 16–30 en verde,
+ * fósforos con alt, deshacer paso a paso, reinicio y control de silencio de audio).
  */
 
 import { construirVistaAnotador } from '../../adapters/presentation-formatter.js';
 import { crearElemento } from '../dom.js';
 
 /**
- * Renderiza la tarjeta de un equipo ("Nosotros" o "Ellos").
+ * Renderiza la columna de encabezado de un equipo.
+ * @param {ReturnType<typeof construirVistaAnotador>['nosotros']} equipo
+ * @returns {HTMLElement}
+ */
+function renderCabeceraEquipo(equipo) {
+  return crearElemento('div', {
+    clase: `anotador-col-header${equipo.gano ? ' equipo-ganador' : ''}`,
+  }, [
+    crearElemento('h2', { clase: 'anotador-equipo-titulo' }, [
+      `${equipo.nombreVisible}: `,
+      crearElemento('span', {
+        clase: 'anotador-puntaje-num',
+        texto: String(equipo.puntos),
+      }),
+    ]),
+    crearElemento('span', {
+      clase: `zona-badge zona-${equipo.zona}`,
+      texto: equipo.etiquetaZona,
+    }),
+  ]);
+}
+
+/**
+ * Renderiza la columna clickeable de 3 cajas de fósforos para sumar +1 punto.
  * @param {ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>} store
  * @param {ReturnType<typeof construirVistaAnotador>['nosotros']} equipo
  * @returns {HTMLElement}
  */
-function renderColumnaEquipo(store, equipo) {
-  const cajas = equipo.cajasFosforos.map((caja) =>
-    crearElemento('div', { clase: 'caja-fosforo' }, [
-      crearElemento('img', {
-        clase: 'img-fosforo',
-        atributos: {
-          src: caja.imagen,
-          alt: caja.alt,
-          width: '80',
-          height: '80',
-        },
-      }),
-    ])
+function renderColumnaFosforos(store, equipo) {
+  const imagenes = equipo.cajasFosforos.map((caja) =>
+    crearElemento('img', {
+      clase: 'img-fosforo',
+      atributos: {
+        src: caja.imagen,
+        alt: caja.alt,
+        width: '80',
+        height: '80',
+      },
+    })
   );
 
   return crearElemento(
-    'section',
+    'button',
     {
-      clase: `equipo-card zona-${equipo.zona}${equipo.gano ? ' equipo-ganador' : ''}`,
-      atributos: { 'aria-label': `Puntaje de ${equipo.nombreVisible}` },
+      clase: `anotador-columna zona-${equipo.zona}`,
+      type: 'button',
+      disabled: !equipo.puedeSumar,
+      atributos: {
+        'aria-label': `Sumar 1 punto a ${equipo.nombreVisible} (${equipo.puntos} puntos, ${equipo.etiquetaZona})`,
+      },
+      eventos: {
+        click: () => store.sumarAnotador(equipo.id, 1),
+      },
     },
     [
-      crearElemento('div', { clase: 'equipo-header' }, [
-        crearElemento('h3', { clase: 'equipo-nombre', texto: equipo.nombreVisible }),
-        crearElemento('span', {
-          clase: `zona-badge zona-${equipo.zona}`,
-          texto: equipo.etiquetaZona,
-        }),
-      ]),
-      crearElemento('div', {
-        clase: 'equipo-puntaje',
-        texto: String(equipo.puntos),
-        atributos: {
-          'aria-label': `${equipo.nombreVisible}: ${equipo.puntos} puntos, ${equipo.etiquetaZona}`,
-        },
+      ...imagenes,
+      crearElemento('span', {
+        clase: 'anotador-tap-hint',
+        texto: equipo.puedeSumar ? 'Tocá para +1' : '30 pts',
       }),
-      crearElemento('div', { clase: 'fosforos-grid' }, cajas),
-      crearElemento('div', { clase: 'equipo-controles' }, [
-        crearElemento('button', {
-          clase: 'btn btn-control btn-restar',
-          type: 'button',
-          texto: '−1',
-          disabled: !equipo.puedeRestar,
-          atributos: {
-            'aria-label': `Restar 1 punto a ${equipo.nombreVisible}`,
-          },
-          eventos: {
-            click: () => store.restarAnotador(equipo.id, 1),
-          },
-        }),
-        crearElemento('button', {
-          clase: 'btn btn-control btn-sumar',
-          type: 'button',
-          texto: '+1',
-          disabled: !equipo.puedeSumar,
-          atributos: {
-            'aria-label': `Sumar 1 punto a ${equipo.nombreVisible}`,
-          },
-          eventos: {
-            click: () => store.sumarAnotador(equipo.id, 1),
-          },
-        }),
-      ]),
     ]
   );
 }
 
 /**
- * Renderiza la vista completa del anotador 0–30.
+ * Renderiza la vista completa del anotador 0–30 alineada al diseño original.
  * @param {ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>} store
  * @param {ReturnType<ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>['obtenerEstado']>} estado
+ * @param {{ onIrAInicio?: () => void, onIrASelector?: () => void }} [acciones]
  * @returns {HTMLElement}
  */
-export function renderAnotadorView(store, estado) {
+export function renderAnotadorView(store, estado, acciones = {}) {
   const vm = construirVistaAnotador(estado.anotador);
 
-  const encabezado = crearElemento('div', { clase: 'vista-header' }, [
-    crearElemento('div', {}, [
-      crearElemento('h2', { clase: 'vista-titulo', texto: 'Anotador a 30 puntos' }),
-      crearElemento('p', {
-        clase: 'vista-subtitulo',
-        texto: 'Malas de 0 a 15 y Buenas de 16 a 30. Tope automático en 0 y 30.',
-      }),
-    ]),
+  const barraSuperior = crearElemento('div', { clase: 'anotador-top-bar' }, [
+    crearElemento('button', {
+      clase: 'firma-autor firma-btn',
+      type: 'button',
+      texto: 'Gabriel Mártire©',
+      atributos: { 'aria-label': 'Volver a la portada de TUTOTRUCO' },
+      eventos: {
+        click: () => acciones.onIrAInicio?.(),
+      },
+    }),
+    crearElemento('button', {
+      clase: 'btn-volver-cartas',
+      type: 'button',
+      texto: 'Cartas',
+      eventos: {
+        click: () => acciones.onIrASelector?.(),
+      },
+    }),
   ]);
 
   const bannerGanador = vm.mensajeGanador
@@ -107,46 +110,80 @@ export function renderAnotadorView(store, estado) {
       })
     : null;
 
-  const tablero = crearElemento('div', { clase: 'tablero-anotador' }, [
-    renderColumnaEquipo(store, vm.nosotros),
-    renderColumnaEquipo(store, vm.ellos),
+  const filaCabecera = crearElemento('div', { clase: 'anotador-fila-header' }, [
+    renderCabeceraEquipo(vm.nosotros),
+    renderCabeceraEquipo(vm.ellos),
   ]);
 
-  const barraAcciones = crearElemento('div', { clase: 'acciones-anotador' }, [
-    crearElemento('button', {
-      clase: 'btn btn-secundario',
-      type: 'button',
-      texto: 'Deshacer',
-      disabled: !vm.puedeDeshacer,
-      eventos: {
-        click: () => store.deshacerAnotador(),
-      },
-    }),
-    crearElemento('button', {
-      clase: 'btn btn-peligro',
-      type: 'button',
-      texto: 'Reiniciar',
-      eventos: {
-        click: () => store.reiniciarAnotador(),
-      },
-    }),
-    crearElemento('button', {
-      clase: 'btn btn-secundario',
-      type: 'button',
-      texto: estado.audioSilenciado ? 'Sonido: Silenciado' : 'Sonido: Activado',
-      atributos: {
-        'aria-pressed': estado.audioSilenciado ? 'true' : 'false',
-      },
-      eventos: {
-        click: () => store.alternarSilencioAudio(),
-      },
-    }),
+  const filaFosforos = crearElemento('div', { clase: 'anotador-fila-tablero' }, [
+    renderColumnaFosforos(store, vm.nosotros),
+    renderColumnaFosforos(store, vm.ellos),
+  ]);
+
+  const controles = crearElemento('div', { clase: 'anotador-controles' }, [
+    crearElemento('div', { clase: 'anotador-fila-restar' }, [
+      crearElemento('button', {
+        clase: 'btn-anotador btn-sacar',
+        type: 'button',
+        texto: 'Sacar 1',
+        disabled: !vm.nosotros.puedeRestar,
+        atributos: {
+          'aria-label': `Restar 1 punto a ${vm.nosotros.nombreVisible}`,
+        },
+        eventos: {
+          click: () => store.restarAnotador(vm.nosotros.id, 1),
+        },
+      }),
+      crearElemento('button', {
+        clase: 'btn-anotador btn-sacar',
+        type: 'button',
+        texto: 'Sacar 1',
+        disabled: !vm.ellos.puedeRestar,
+        atributos: {
+          'aria-label': `Restar 1 punto a ${vm.ellos.nombreVisible}`,
+        },
+        eventos: {
+          click: () => store.restarAnotador(vm.ellos.id, 1),
+        },
+      }),
+    ]),
+    crearElemento('div', { clase: 'anotador-fila-acciones' }, [
+      crearElemento('button', {
+        clase: 'btn-anotador btn-deshacer',
+        type: 'button',
+        texto: 'Deshacer',
+        disabled: !vm.puedeDeshacer,
+        eventos: {
+          click: () => store.deshacerAnotador(),
+        },
+      }),
+      crearElemento('button', {
+        clase: 'btn-anotador btn-reset-anotador',
+        type: 'button',
+        texto: 'Reset',
+        eventos: {
+          click: () => store.reiniciarAnotador(),
+        },
+      }),
+      crearElemento('button', {
+        clase: 'btn-anotador btn-audio',
+        type: 'button',
+        texto: estado.audioSilenciado ? 'Sonido: Off' : 'Sonido: On',
+        atributos: {
+          'aria-pressed': estado.audioSilenciado ? 'true' : 'false',
+        },
+        eventos: {
+          click: () => store.alternarSilencioAudio(),
+        },
+      }),
+    ]),
   ]);
 
   return crearElemento('div', { clase: 'vista-anotador' }, [
-    encabezado,
+    barraSuperior,
     bannerGanador,
-    tablero,
-    barraAcciones,
+    filaCabecera,
+    filaFosforos,
+    controles,
   ]);
 }

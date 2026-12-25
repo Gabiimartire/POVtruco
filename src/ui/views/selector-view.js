@@ -1,151 +1,126 @@
 /**
  * @module ui/views/selector-view
- * Vista segura del selector manual de 3 cartas distintas (baraja española de 40 cartas).
+ * Vista segura del selector manual de 3 cartas distintas (baraja española de 40 cartas),
+ * alineada visualmente a la captura original selector-de-cartas.png.
  */
 
 import { obtenerCatalogoCartasPorPalo } from '../../adapters/manual-hand-adapter.js';
-import {
-  formatearPalo,
-  formatearNombreCarta,
-} from '../../adapters/presentation-formatter.js';
+import { formatearNombreCarta } from '../../adapters/presentation-formatter.js';
 import { crearElemento } from '../dom.js';
-
-/** @type {Readonly<Record<string, string>>} */
-const SIMBOLOS_PALO = Object.freeze({
-  oro: '●',
-  copa: '▼',
-  espada: '⚔',
-  basto: '♣',
-});
 
 /**
  * Renderiza la vista del selector manual de 40 cartas.
  * @param {ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>} store
  * @param {ReturnType<ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>['obtenerEstado']>} estado
+ * @param {{ onIrAInicio?: () => void }} [acciones]
  * @returns {HTMLElement}
  */
-export function renderSelectorView(store, estado) {
+export function renderSelectorView(store, estado, acciones = {}) {
   const catalogo = obtenerCatalogoCartasPorPalo();
   const idsSeleccionados = new Set(estado.seleccionEnCurso.map((c) => c.id));
   const cantidad = estado.seleccionEnCurso.length;
 
-  const encabezado = crearElemento('div', { clase: 'vista-header' }, [
-    crearElemento('div', {}, [
-      crearElemento('h2', { clase: 'vista-titulo', texto: 'Selector manual de mano' }),
-      crearElemento('p', {
-        clase: 'vista-subtitulo',
-        texto: 'Elegí 3 cartas distintas de la baraja española (sin 8 ni 9) para ver su jerarquía, envido y a qué mata.',
-      }),
-    ]),
-    crearElemento('div', {
-      clase: 'progreso-badge',
-      texto: `Progreso: ${cantidad}/3 cartas`,
-      atributos: { 'aria-live': 'polite' },
+  const firma = crearElemento('button', {
+    clase: 'firma-autor firma-btn',
+    type: 'button',
+    texto: 'Gabriel Mártire©',
+    atributos: { 'aria-label': 'Volver a la portada de TUTOTRUCO' },
+    eventos: {
+      click: () => acciones.onIrAInicio?.(),
+    },
+  });
+
+  const encabezado = crearElemento('header', { clase: 'selector-header' }, [
+    crearElemento('h1', {
+      clase: 'selector-titulo',
+      texto: 'Elegí las 3 cartas que te tocaron',
     }),
   ]);
 
-  const chipsSeleccion =
-    cantidad === 0
-      ? [
-          crearElemento('p', {
-            clase: 'seleccion-vacia',
-            texto: 'Todavía no elegiste cartas. Tocá 3 cartas del mazo para armar tu mano.',
-          }),
-        ]
-      : estado.seleccionEnCurso.map((carta) =>
-          crearElemento(
-            'button',
-            {
-              clase: `chip-carta palo-${carta.palo}`,
-              type: 'button',
-              texto: `${formatearNombreCarta(carta)} ✕`,
-              atributos: {
-                'aria-label': `Quitar ${formatearNombreCarta(carta)} de la mano`,
-              },
-              eventos: {
-                click: () => store.alternarCartaSeleccion(carta.numero, carta.palo),
-              },
-            }
-          )
-        );
-
-  const barraSeleccion = crearElemento('section', {
-    clase: 'panel-seleccion',
-    atributos: { 'aria-label': 'Cartas seleccionadas' },
-  }, [
-    crearElemento('div', { clase: 'chips-lista' }, chipsSeleccion),
-    crearElemento('div', { clase: 'acciones-primarias' }, [
-      crearElemento('button', {
-        clase: 'btn btn-primario',
-        type: 'button',
-        texto: 'Evaluar mano',
-        disabled: cantidad !== 3,
-        eventos: {
-          click: () => store.confirmarMano(),
-        },
-      }),
-      crearElemento('button', {
-        clase: 'btn btn-secundario',
-        type: 'button',
-        texto: 'Limpiar',
-        disabled: cantidad === 0 && estado.manoConfirmada === null,
-        eventos: {
-          click: () => store.limpiarMano(),
-        },
-      }),
-    ]),
+  const botonAceptar = crearElemento('div', { clase: 'selector-aceptar-wrap' }, [
+    crearElemento('button', {
+      clase: `btn-aceptar${cantidad === 3 ? ' btn-aceptar-listo' : ''}`,
+      type: 'button',
+      texto: cantidad > 0 ? `Aceptar (${cantidad}/3)` : 'Aceptar',
+      atributos: {
+        id: 'btn-aceptar',
+        'aria-label': `Aceptar mano seleccionada (${cantidad} de 3 cartas)`,
+      },
+      eventos: {
+        click: () => store.confirmarMano(),
+      },
+    }),
   ]);
 
-  const gruposPalo = catalogo.map((grupo) => {
-    const nombrePalo = formatearPalo(grupo.palo);
-    const simbolo = SIMBOLOS_PALO[grupo.palo] ?? '';
+  const todasLasCartas = catalogo.flatMap((grupo) => grupo.cartas);
 
-    const botonesCartas = grupo.cartas.map((carta) => {
-      const estaSeleccionada = idsSeleccionados.has(carta.id);
-      const etiqueta = formatearNombreCarta(carta);
-
-      return crearElemento(
-        'button',
-        {
-          clase: `carta-btn palo-${carta.palo}${estaSeleccionada ? ' seleccionada' : ''}`,
-          type: 'button',
-          atributos: {
-            'aria-pressed': estaSeleccionada ? 'true' : 'false',
-            'aria-label': `${etiqueta}${estaSeleccionada ? ' (seleccionada)' : ''}`,
-          },
-          eventos: {
-            click: () => store.alternarCartaSeleccion(carta.numero, carta.palo),
-          },
-        },
-        [
-          crearElemento('span', { clase: 'carta-numero', texto: String(carta.numero) }),
-          crearElemento('span', { clase: 'carta-palo-texto', texto: nombrePalo }),
-          estaSeleccionada
-            ? crearElemento('span', { clase: 'carta-marca', texto: 'Elegida' })
-            : null,
-        ]
-      );
-    });
+  const nodosCartas = todasLasCartas.map((carta) => {
+    const estaSeleccionada = idsSeleccionados.has(carta.id);
+    const etiqueta = formatearNombreCarta(carta);
 
     return crearElemento(
-      'section',
+      'button',
       {
-        clase: `grupo-palo grupo-${grupo.palo}`,
-        atributos: { 'aria-label': `Cartas de ${nombrePalo}` },
+        clase: `carta carta-${carta.palo}${estaSeleccionada ? ' seleccionada' : ''}`,
+        type: 'button',
+        atributos: {
+          'aria-pressed': estaSeleccionada ? 'true' : 'false',
+          'aria-label': `${etiqueta}${estaSeleccionada ? ' (seleccionada)' : ''}`,
+        },
+        eventos: {
+          click: () => store.alternarCartaSeleccion(carta.numero, carta.palo),
+        },
       },
       [
-        crearElemento('h3', {
-          clase: 'grupo-palo-titulo',
-          texto: `${simbolo} ${nombrePalo}`,
+        crearElemento('div', { clase: 'carta-esquina carta-esquina-sup' }, [
+          crearElemento('span', { texto: String(carta.numero) }),
+        ]),
+        crearElemento('div', {
+          clase: 'carta-palo',
+          texto: carta.palo.toUpperCase(),
         }),
-        crearElemento('div', { clase: 'grilla-cartas' }, botonesCartas),
+        crearElemento('div', { clase: 'carta-esquina carta-esquina-inf' }, [
+          crearElemento('span', { texto: String(carta.numero) }),
+        ]),
       ]
     );
   });
 
+  const grillaMazo = crearElemento(
+    'div',
+    {
+      clase: 'grilla-mazo',
+      atributos: {
+        id: 'contenedor-de-cartas',
+        role: 'group',
+        'aria-label': 'Baraja española de 40 cartas',
+      },
+    },
+    nodosCartas
+  );
+
+  const footerReset = crearElemento('footer', { clase: 'selector-footer' }, [
+    crearElemento('button', {
+      clase: 'btn-reset-flotante',
+      type: 'button',
+      texto: 'Reset',
+      atributos: {
+        id: 'btn-reset',
+        'aria-label': 'Limpiar cartas seleccionadas',
+      },
+      eventos: {
+        click: () => store.limpiarMano(),
+      },
+    }),
+  ]);
+
   return crearElemento('div', { clase: 'vista-selector' }, [
+    firma,
     encabezado,
-    barraSeleccion,
-    crearElemento('div', { clase: 'catalogo-palos' }, gruposPalo),
+    crearElemento('div', { clase: 'selector-main' }, [
+      botonAceptar,
+      grillaMazo,
+    ]),
+    footerReset,
   ]);
 }

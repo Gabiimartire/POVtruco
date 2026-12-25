@@ -1,0 +1,522 @@
+[
+  {
+    "archivo": "mazo-a/1-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 1,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (1 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/2-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 2,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (2 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/3-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 3,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (3 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/4-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 4,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (4 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/5-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 5,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (5 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/6-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 6,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (6 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/7-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 7,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (7 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/10-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 10,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (10 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/11-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 11,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (11 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/12-de-oro.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 12,
+        "palo": "oro"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (12 de oro) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/1-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 1,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (1 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/2-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 2,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (2 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/3-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 3,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (3 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/4-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 4,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (4 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/5-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 5,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (5 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/6-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 6,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (6 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/7-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 7,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (7 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/10-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 10,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (10 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/11-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 11,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (11 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/12-de-copa.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 12,
+        "palo": "copa"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (12 de copa) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/1-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 1,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (1 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/2-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 2,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (2 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/3-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 3,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (3 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/4-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 4,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (4 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/5-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 5,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (5 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/6-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 6,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (6 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/7-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 7,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (7 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/10-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 10,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (10 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/11-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 11,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (11 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/12-de-espada.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 12,
+        "palo": "espada"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (12 de espada) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/1-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 1,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (1 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/2-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 2,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (2 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/3-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 3,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (3 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/4-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 4,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (4 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/5-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 5,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (5 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/6-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 6,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (6 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/7-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 7,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (7 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/10-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 10,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (10 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/11-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 11,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (11 de basto) de mazo-a; tienePinta editable."
+  },
+  {
+    "archivo": "mazo-a/12-de-basto.jpeg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      {
+        "valor": 12,
+        "palo": "basto"
+      }
+    ],
+    "tienePinta": true,
+    "notas": "Carta individual (12 de basto) de mazo-a; tienePinta editable."
+  }
+]

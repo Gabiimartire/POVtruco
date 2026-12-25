@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { normalizarCarta } from '../../src/domain/index.js';
+import { MAZO_40, normalizarCarta } from '../../src/domain/index.js';
 import { normalizarLecturasEscaner } from '../../src/adapters/scanner-normalizer.js';
 import { crearMotorOcrLocal } from '../../src/adapters/local-ocr-engine.js';
 
@@ -12,6 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const FIXTURES_DIR = path.resolve(__dirname, '..', 'fixtures', 'scanner');
 const LABELS_EXAMPLE_PATH = path.join(FIXTURES_DIR, 'labels.example.json');
+const LABELS_PATH = path.join(FIXTURES_DIR, 'labels.json');
 
 const SPLITS_VALIDOS = Object.freeze(new Set(['train', 'val', 'test_ood']));
 
@@ -409,5 +410,37 @@ describe('Arnés de evaluación offline por mazo (tests/fixtures/scanner/)', () 
     assert.equal(reporteBaseline.global.tasaAbstencionMuestras, 1);
     assert.equal(reporteBaseline.global.falsosPositivosAceptados, 0);
     assert.equal(reporteBaseline.porSplit.test_ood.falsosPositivosAceptados, 0);
+  });
+
+  it('valida labels.json local (cuando existe): cobertura 40/40 de MAZO_40, archivos existentes y sin fuga de mazos', async (t) => {
+    try {
+      await fs.access(LABELS_PATH);
+    } catch {
+      t.skip('labels.json local no presente');
+      return;
+    }
+
+    const muestras = await cargarManifestEscaner(LABELS_PATH);
+    assert.ok(muestras.length >= MAZO_40.length, 'El manifest base debe cubrir las 40 cartas');
+
+    // Verificar que cada archivo referenciado exista en disco
+    for (const muestra of muestras) {
+      const rutaCompleta = path.join(FIXTURES_DIR, muestra.archivo);
+      await fs.access(rutaCompleta);
+    }
+
+    // Verificar split estricto por mazo sin fuga entre train/val y test_ood
+    const verificacionSplit = validarSplitPorMazo(muestras);
+    assert.equal(verificacionSplit.valido, true);
+    assert.equal(verificacionSplit.validoEstrictoConVal, true);
+    assert.deepEqual(verificacionSplit.fugasTrainTestOod, []);
+    assert.deepEqual(verificacionSplit.fugasValTestOod, []);
+
+    // Verificar cobertura completa de MAZO_40 (0 cartas faltantes)
+    const idsPresentes = new Set(
+      muestras.flatMap((m) => m.cartasEsperadas.map((c) => c.id))
+    );
+    const faltantes = MAZO_40.filter((c) => !idsPresentes.has(c.id));
+    assert.deepEqual(faltantes, [], 'No deben faltar cartas de MAZO_40 en labels.json');
   });
 });

@@ -1,0 +1,13 @@
+{
+  "name": "povtruco",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Núcleo puro de dominio y anotador de POVtruco (Truco argentino)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

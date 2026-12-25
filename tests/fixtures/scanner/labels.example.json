@@ -1,0 +1,83 @@
+[
+  {
+    "archivo": "mazo-a/001-luz-buena.jpg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      { "valor": 1, "palo": "espada" },
+      { "valor": 7, "palo": "oro" },
+      { "valor": 3, "palo": "basto" }
+    ],
+    "tienePinta": true,
+    "notas": "Luz buena, 3 cartas bien separadas sobre mesa de madera."
+  },
+  {
+    "archivo": "mazo-a/002-reflejo.jpg",
+    "mazo": "mazo-a",
+    "split": "train",
+    "cartasEsperadas": [
+      { "valor": 1, "palo": "basto" },
+      { "valor": 6, "palo": "copa" },
+      { "valor": 12, "palo": "oro" }
+    ],
+    "tienePinta": true,
+    "notas": "Reflejo de lámpara sobre carta plastificada (6 de copa)."
+  },
+  {
+    "archivo": "mazo-b/001-inclinacion.jpg",
+    "mazo": "mazo-b",
+    "split": "val",
+    "cartasEsperadas": [
+      { "valor": 7, "palo": "espada" },
+      { "valor": 5, "palo": "copa" },
+      { "valor": 10, "palo": "basto" }
+    ],
+    "tienePinta": false,
+    "notas": "Inclinación pronunciada (~25 grados), mazo sin pinta."
+  },
+  {
+    "archivo": "mazo-b/002-mano-parcial.jpg",
+    "mazo": "mazo-b",
+    "split": "val",
+    "cartasEsperadas": [
+      { "valor": 2, "palo": "oro" },
+      { "valor": 11, "palo": "espada" }
+    ],
+    "tienePinta": false,
+    "notas": "Mano parcial (2 cartas visibles), tercera carta fuera de encuadre."
+  },
+  {
+    "archivo": "mazo-test-no-visto/001-luz-buena.jpg",
+    "mazo": "mazo-test-no-visto",
+    "split": "test_ood",
+    "cartasEsperadas": [
+      { "valor": 4, "palo": "copa" },
+      { "valor": 7, "palo": "oro" },
+      { "valor": 1, "palo": "espada" }
+    ],
+    "tienePinta": true,
+    "notas": "Mazo no visto en train; luz buena con pinta visible."
+  },
+  {
+    "archivo": "mazo-test-no-visto/002-reflejo-inclinacion.jpg",
+    "mazo": "mazo-test-no-visto",
+    "split": "test_ood",
+    "cartasEsperadas": [
+      { "valor": 3, "palo": "oro" },
+      { "valor": 12, "palo": "espada" },
+      { "valor": 5, "palo": "basto" }
+    ],
+    "tienePinta": true,
+    "notas": "Mazo no visto; reflejo leve e inclinación en mano."
+  },
+  {
+    "archivo": "mazo-test-no-visto/003-mano-parcial-1-carta.jpg",
+    "mazo": "mazo-test-no-visto",
+    "split": "test_ood",
+    "cartasEsperadas": [
+      { "valor": 1, "palo": "basto" }
+    ],
+    "tienePinta": false,
+    "notas": "Mazo no visto; mano parcial (1 carta) con borde desgastado sin pinta."
+  }
+]

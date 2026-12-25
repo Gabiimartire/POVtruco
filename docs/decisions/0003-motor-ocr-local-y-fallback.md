@@ -1,6 +1,6 @@
 # ADR 0003: Estrategia de Motor OCR Local Liviano, Puerto Intercambiable y Fallback Manual
 
-- **Estado**: Aceptado (reversible)
+- **Estado**: Aceptado (enmendado el 2026-12-25; reversible)
 - **Fecha**: 2026-12-25
 - **Especificación asociada**: `specs/003-escaner-cartas/spec.md`
 - **ADRs relacionados**:
@@ -90,3 +90,54 @@ Se adopta la **Opción C**:
 
 ### Compromisos y Revisión Futura
 - Si pruebas con usuarios reales en mesa muestran que el analizador Canvas 2D necesita mayor precisión bajo ángulos pronunciados, se podrá incorporar un segundo proveedor opcional de `OcrEnginePort` (por ejemplo un modelo local cuantizado en Web Worker con carga diferida y activos locales versionados) mediante una nueva especificación y ADR, sin romper contratos ni reglas existentes.
+
+---
+
+## Enmienda (2026-12-25): Reemplazo del Motor Interno detrás de `OcrEnginePort`, Pipeline Objetivo y Evaluación Offline por Mazo
+
+### Motivación
+La implementación inicial en `src/adapters/local-ocr-engine.js` utiliza un clasificador heurístico básico (densidad de tinta en esquina + promedio RGB) que sirve como línea base conservadora, pero resulta insuficiente para reconocer cartas españolas reales bajo variaciones de mazo, inclinación, reflejos e iluminación de mesa.
+
+### Alcance del Reemplazo (Contratos Intactos)
+- Se reemplaza **exclusivamente** el clasificador heurístico interno dentro de `src/adapters/local-ocr-engine.js`, detrás del puerto existente **`OcrEnginePort`**.
+- Permanecen **intactos**:
+  - `src/domain/` (baraja SSOT de 40 cartas, jerarquía, envido y validaciones).
+  - `src/adapters/camera-controller.js` (permisos bajo acción explícita y liberación síncrona de `MediaStream`).
+  - `src/adapters/scanner-normalizer.js` (normalización SSOT, umbral conservador y motivos de revisión).
+  - `src/adapters/scanner-hand-adapter.js` y el contrato **`HandInputAdapter` → `MesaStore.aplicarEntradaMano`**.
+
+### Nuevo Pipeline Objetivo (7 Etapas)
+1. **Detección de cartas**: localizar regiones candidatas de naipes presentes en el cuadro (`0` a `N` cartas, soportando manos parciales de `1–2` cartas y excedentes `> 3`).
+2. **Corrección de perspectiva**: rectificar cada carta detectada a una vista frontal normalizada para desacoplar la lectura de la inclinación o ángulo de cámara.
+3. **Reconocimiento desacoplado de valor y palo**: clasificar de forma independiente el **valor** (`1`–`7`, `10`–`12`) y el **palo** (`oro`, `copa`, `espada`, `basto`), reportando confianzas y alternativas por separado antes de componer la lectura candidata.
+4. **Detector opcional de "pinta"** *(señal auxiliar configurable)*: analizar las marcas/rayas laterales del marco junto al número características de muchas barajas españolas:
+   - Si la pinta está **presente con alta confianza**, se utiliza como señal de alto peso para confirmar o desambiguar el palo.
+   - Si la pinta **contradice** al clasificador visual de palo, la carta **baja obligatoriamente a revisión explícita** (nunca se acepta automáticamente).
+   - Si la pinta **no está presente** (ej. barajas sin pinta, bordes gastados u ocluidos), **no penaliza ni bloquea** el reconocimiento visual.
+5. **Validación contra baraja SSOT de 40 cartas**: toda lectura candidata se valida estrictamente contra `MAZO_40` (`src/domain/index.js`), descartando `8`, `9`, comodines o palos inválidos y colapsando duplicados.
+6. **Confirmación multi-frame**: estabilizar lecturas consistentes a través de múltiples cuadros consecutivos antes de proponer una mano lista, reduciendo ruido por movimiento o reflejos transitorios.
+7. **Corrección manual rápida**: mantener revisión explícita con selección de candidatos alternativos y fallback manual en 1 toque con precarga de `0–2` cartas válidas.
+
+### Configuración Editable de la Tabla de Mapeo de la Pinta
+La convención de cortes/rayas laterales ("pinta") puede variar según fabricante o edición de baraja española. Por ello, el mapeo de la pinta **no se hardcodea en `src/domain/`**, sino que se define como **configuración editable en la capa de adaptadores** (`local-ocr-engine.js` / opciones del motor), a validar empíricamente con fotos reales de los mazos de prueba antes de fijar valores por defecto:
+
+| Palo (`MAZO_40`) | Patrón inicial de referencia *(editable, a validar con fotos reales)* | Comportamiento si coincide | Comportamiento si contradice |
+|---|---|---|---|
+| `oro` | `0` cortes / marco continuo (`sin-cortes`) | Refuerza palo con alto peso | Baja carta a revisión explícita |
+| `copa` | `1` corte / interrupción (`un-corte`) | Refuerza palo con alto peso | Baja carta a revisión explícita |
+| `espada` | `2` cortes / interrupciones (`dos-cortes`) | Refuerza palo con alto peso | Baja carta a revisión explícita |
+| `basto` | `3` cortes / interrupciones (`tres-cortes`) | Refuerza palo con alto peso | Baja carta a revisión explícita |
+
+> **Nota**: Cualquier mazo cuya pinta difiera (o carezca de pinta) se soporta mediante esta tabla editable y la regla de no penalización ante ausencia de pinta.
+
+### Criterios de Calidad y Evaluación Offline
+Antes y después de reemplazar el motor heurístico, toda versión de `local-ocr-engine.js` se evalúa bajo los siguientes criterios obligatorios:
+1. **Alta precisión y abstención antes que velocidad**: ante cualquier duda, el motor debe abstenerse (baja confianza o alternativas) y derivar a confirmación explícita antes que arriesgar un error.
+2. **100% local y sin terceros**: cero envío de frames, cero telemetría, cero CDNs externos y cero dependencias externas no aprobadas.
+3. **Ejecución en teléfonos de gama media**: latencia y memoria acotadas para operar en tiempo real razonable en dispositivos móviles cotidianos sin bloquear la UI.
+4. **Cero aceptaciones dudosas**: tasa objetivo de **0 falsos positivos aceptados** sin revisión explícita (`vistaPreviaLista === true` solo cuando la lectura es inequívoca).
+5. **Generalización medida con split estricto por mazo**: el dataset offline (`tests/fixtures/scanner/`) separa estrictamente los mazos de entrenamiento/validación (`train`, `val`) de los mazos de prueba no vistos (`test_ood`). Ningún mazo presente en `test_ood` puede aparecer en `train`, garantizando que las métricas reflejen generalización real entre barajas distintas y no memorización de un único mazo.
+6. **Métricas base monitoreadas en el arnés (`tests/contract/scanner-eval-harness.test.js`)**:
+   - Exactitud por carta (valor, palo y carta completa).
+   - Tasa de abstención (derivación a revisión explícita / captura parcial).
+   - Falsos positivos aceptados automáticamente.

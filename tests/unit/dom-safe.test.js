@@ -107,19 +107,23 @@ describe('dom.js — Renderizado seguro anti-XSS (US3)', () => {
     assert.equal(contenedor.children.length, 0);
   });
 
-  it('ningún archivo de src/ui/ invoca innerHTML, outerHTML, insertAdjacentHTML ni document.write', async () => {
-    const archivosUI = [
+  it('ningún archivo de src/ui/ ni los adaptadores de escáner invoca innerHTML, outerHTML, insertAdjacentHTML ni document.write', async () => {
+    const archivosAuditados = [
       'src/ui/dom.js',
       'src/ui/app.js',
       'src/ui/views/inicio-view.js',
       'src/ui/views/selector-view.js',
       'src/ui/views/evaluacion-view.js',
       'src/ui/views/anotador-view.js',
+      'src/adapters/camera-controller.js',
+      'src/adapters/local-ocr-engine.js',
+      'src/adapters/scanner-normalizer.js',
+      'src/adapters/scanner-hand-adapter.js',
     ];
 
     const patronProhibido = /\.(innerHTML|outerHTML|insertAdjacentHTML)\b|\bdocument\.write\s*\(/;
 
-    for (const relPath of archivosUI) {
+    for (const relPath of archivosAuditados) {
       const contenido = await fs.readFile(path.join(REPO_ROOT, relPath), 'utf8');
       assert.equal(
         patronProhibido.test(contenido),

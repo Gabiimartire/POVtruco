@@ -12,7 +12,7 @@ import { crearElemento } from '../dom.js';
  * Renderiza la vista del selector manual de 40 cartas.
  * @param {ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>} store
  * @param {ReturnType<ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>['obtenerEstado']>} estado
- * @param {{ onIrAInicio?: () => void }} [acciones]
+ * @param {{ onIrAInicio?: () => void, onAbrirEscaner?: () => void }} [acciones]
  * @returns {HTMLElement}
  */
 export function renderSelectorView(store, estado, acciones = {}) {
@@ -37,7 +37,7 @@ export function renderSelectorView(store, estado, acciones = {}) {
     }),
   ]);
 
-  const botonAceptar = crearElemento('div', { clase: 'selector-aceptar-wrap' }, [
+  const botonesSuperior = [
     crearElemento('button', {
       clase: `btn-aceptar${cantidad === 3 ? ' btn-aceptar-listo' : ''}`,
       type: 'button',
@@ -50,7 +50,26 @@ export function renderSelectorView(store, estado, acciones = {}) {
         click: () => store.confirmarMano(),
       },
     }),
-  ]);
+  ];
+
+  if (typeof acciones.onAbrirEscaner === 'function') {
+    botonesSuperior.push(
+      crearElemento('button', {
+        clase: 'btn-escanear-mano',
+        type: 'button',
+        texto: 'Escanear mano',
+        atributos: {
+          id: 'btn-abrir-escaner',
+          'aria-label': 'Abrir escáner de cámara para escanear tu mano',
+        },
+        eventos: {
+          click: () => acciones.onAbrirEscaner?.(),
+        },
+      })
+    );
+  }
+
+  const botonAceptar = crearElemento('div', { clase: 'selector-aceptar-wrap' }, botonesSuperior);
 
   const todasLasCartas = catalogo.flatMap((grupo) => grupo.cartas);
 

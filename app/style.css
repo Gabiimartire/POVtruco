@@ -291,6 +291,27 @@ a:focus-visible {
   width: 100%;
   padding: 0 0.25rem;
   margin-bottom: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.btn-escanear-mano {
+  width: 100%;
+  min-height: 44px;
+  background-color: var(--blue-600);
+  color: var(--white);
+  border: 2px solid var(--blue-500);
+  border-radius: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.btn-escanear-mano:hover {
+  background-color: var(--blue-900);
 }
 
 .btn-aceptar {
@@ -1041,6 +1062,297 @@ a:focus-visible {
 
 .btn-audio {
   background-color: var(--blue-900);
+}
+
+/* =========================================================
+   5. ESCÁNER LOCAL DE CARTAS (Fase 3)
+   ========================================================= */
+.vista-escaner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0.75rem 0.85rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.escaner-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.escaner-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.escaner-barra-persistente {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-fallback-manual {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 2px solid var(--focus-ring);
+  border-radius: 0.5rem;
+  background-color: var(--gray-900);
+  color: var(--yellow-100);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-fallback-manual:hover {
+  background-color: var(--yellow-800);
+  color: var(--white);
+}
+
+.escaner-estado {
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--blue-500);
+  background-color: #172554;
+  color: #dbeafe;
+}
+
+.escaner-estado-error {
+  border-color: var(--red-500);
+  background-color: #450a0a;
+  color: #fecaca;
+}
+
+.escaner-estado-texto {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.escaner-panel-camara {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.escaner-marco-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 360px;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: var(--gray-900);
+  border: 2px solid var(--gray-700);
+}
+
+.escaner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.escaner-guia-encuadre {
+  position: absolute;
+  inset: 10%;
+  border: 2px dashed rgba(250, 204, 21, 0.85);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.5rem;
+  pointer-events: none;
+}
+
+.escaner-guia-texto {
+  background-color: rgba(17, 24, 39, 0.85);
+  color: var(--yellow-100);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.escaner-controles-camara {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-escaner-primario,
+.btn-confirmar-escaner,
+.btn-reescanear {
+  flex: 1 1 180px;
+  min-height: 48px;
+  padding: 0.7rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-escaner-primario {
+  background-color: var(--blue-600);
+  color: var(--white);
+}
+
+.btn-escaner-primario:disabled,
+.btn-confirmar-escaner:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.escaner-panel-confirmacion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.escaner-insignias-globales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.badge-estado {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.badge-ok {
+  background-color: #052e16;
+  color: #bbf7d0;
+  border-color: var(--green-400);
+}
+
+.badge-alerta {
+  background-color: #451a03;
+  color: #fef08a;
+  border-color: var(--yellow-600);
+}
+
+.badge-info {
+  background-color: #172554;
+  color: #dbeafe;
+  border-color: var(--blue-500);
+}
+
+.escaner-lista-candidatos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.escaner-candidato-card {
+  background-color: var(--gray-900);
+  border: 2px solid var(--gray-700);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.escaner-candidato-card.requiere-revision {
+  border-color: var(--yellow-600);
+}
+
+.escaner-candidato-card.seleccionada {
+  border-color: var(--green-400);
+}
+
+.candidato-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.candidato-nombre {
+  font-size: 1.1rem;
+  color: var(--white);
+}
+
+.candidato-texto-crudo {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.candidato-alternativas,
+.candidato-acciones,
+.escaner-acciones-confirmacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-alternativa,
+.btn-toggle-candidato,
+.btn-descartar-candidato {
+  min-height: 40px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-alternativa {
+  background-color: var(--blue-900);
+  color: var(--white);
+  border: 1px solid var(--blue-500);
+}
+
+.btn-toggle-candidato {
+  background-color: var(--gray-700);
+  color: var(--white);
+  border: 1px solid #9ca3af;
+}
+
+.btn-toggle-candidato.activo {
+  background-color: var(--green-800);
+  border-color: var(--green-400);
+}
+
+.btn-descartar-candidato {
+  background-color: var(--red-900);
+  color: var(--red-100);
+  border: 1px solid var(--red-500);
+}
+
+.btn-confirmar-escaner {
+  background-color: var(--green-600);
+  color: var(--white);
+}
+
+.btn-reescanear {
+  background-color: var(--gray-700);
+  color: var(--white);
+}
+
+.escaner-sin-candidatos {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--gray-900);
+  border: 1px solid var(--gray-700);
+  color: #e2e8f0;
+  text-align: center;
 }
 
 /* =========================================================

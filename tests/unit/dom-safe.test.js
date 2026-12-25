@@ -115,6 +115,7 @@ describe('dom.js — Renderizado seguro anti-XSS (US3)', () => {
       'src/ui/views/selector-view.js',
       'src/ui/views/evaluacion-view.js',
       'src/ui/views/anotador-view.js',
+      'src/ui/views/escaner-view.js',
       'src/adapters/camera-controller.js',
       'src/adapters/local-ocr-engine.js',
       'src/adapters/scanner-normalizer.js',

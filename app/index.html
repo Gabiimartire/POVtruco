@@ -1,43 +1,21 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Iniciar</title>
-  <link rel="icon" type="image/png" href="./img/fosforo5.png"/>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-in {
-      animation: fadeIn 1s ease-out forwards;
-    }
-  </style>
-</head>
-<body class="bg-gray-800 h-screen flex column-3 items-center justify-center column-2 flex-col">
-  <div class="text-white font-semibold bg-gray-800 text-lg text-center rounded-lg">
-    Gabriel Mártire©
-  </div>
-    <header>
-        <h1 class="text-3xl font-bold text-blue-500 text-center fade-in">
-            TUTOTRUCO
-        </h1>
-    </header>
-    <main class="flex-col gap-5 flex justify-center items-center text-center fade-in">
-        <h2 class="text-2xl font-semibold text-white">
-            Haga click en comenzar
-        </h2>
-        <a href="./pages/inicio.html" 
-        class="bg-white text-black rounded-lg text-lg px-9 py-2 font-semibold shadow-lg hover:bg-blue-600 transition duration-300 animate-pulse">
-        Comenzar
-        </a>
-         <a href="#" 
-        class="bg-white text-black rounded-lg text-lg px-9 py-2 font-semibold shadow-lg hover:bg-blue-600 transition duration-300 animate-pulse">
-        Anotador
-        </a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="POVtruco — Asistente local de Truco argentino: jerarquía oficial (0–13), envido exacto, a qué mata y anotador 0–30."
+    />
+    <title>POVtruco — Asistente de Truco Argentino</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="app-root" class="app-root">
+      <noscript>
+        <p>POVtruco necesita JavaScript habilitado para funcionar de forma local en tu navegador.</p>
+      </noscript>
     </main>
-
-</body>
+    <script type="module" src="./main.js"></script>
+  </body>
 </html>

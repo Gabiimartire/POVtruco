@@ -5,7 +5,8 @@
   "description": "Núcleo puro de dominio y anotador de POVtruco (Truco argentino)",
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "dev": "node scripts/dev-server.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

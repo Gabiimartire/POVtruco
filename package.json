@@ -6,9 +6,15 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "dev": "node scripts/dev-server.mjs"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "dev:legacy": "node scripts/dev-server.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "astro": "^7.5.3"
   }
 }

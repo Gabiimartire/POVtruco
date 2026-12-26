@@ -1,0 +1,28 @@
+---
+import '../../app/style.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'POVtruco — Asistente de Truco Argentino',
+  description = 'POVtruco — Asistente local de Truco argentino: jerarquía oficial (0–13), envido exacto, a qué mata y anotador 0–30.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111827" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -6,6 +6,7 @@
 
 import { crearMesaStore, VISTAS_MESA } from '../adapters/mesa-store.js';
 import { crearControladorAudio } from '../adapters/audio-controller.js';
+import { crearAdaptadorManoManual } from '../adapters/manual-hand-adapter.js';
 import { crearAdaptadorEscaner } from '../adapters/scanner-hand-adapter.js';
 import { sanitizarAvisoUI } from '../adapters/presentation-formatter.js';
 import { crearElemento, reemplazarContenido } from './dom.js';
@@ -14,6 +15,12 @@ import { renderSelectorView } from './views/selector-view.js';
 import { renderEvaluacionView } from './views/evaluacion-view.js';
 import { renderAnotadorView } from './views/anotador-view.js';
 import { renderEscanerView } from './views/escaner-view.js';
+
+/**
+ * Feature flag de escáner de cámara en UI.
+ * Apagado por defecto: solo queda activa la entrada manual hacia HandInputAdapter -> MesaStore.aplicarEntradaMano.
+ */
+export const ENABLE_SCANNER = false;
 
 /**
  * Interpreta un hash de URL (#inicio, #selector, #evaluacion, #anotador, #escaner) en una vista válida o null.
@@ -39,7 +46,9 @@ function parsearVistaDesdeHash(hash) {
  * @param {{
  *   storage?: Storage | { getItem: Function, setItem: Function, removeItem?: Function } | null,
  *   audioFactory?: (src: string) => any,
+ *   manualAdapter?: ReturnType<typeof crearAdaptadorManoManual>,
  *   scannerAdapter?: ReturnType<typeof crearAdaptadorEscaner>,
+ *   enableScanner?: boolean,
  *   vistaInicial?: 'inicio' | 'selector' | 'evaluacion' | 'anotador' | 'escaner'
  * }} [opciones]
  */
@@ -48,14 +57,20 @@ export function mountMesaApp(root, opciones = {}) {
     throw new Error('Se requiere un elemento contenedor root para montar POVtruco.');
   }
 
+  const scannerHabilitado = opciones.enableScanner ?? ENABLE_SCANNER;
+
   const vistaDesdeHash =
     typeof globalThis.location !== 'undefined'
       ? parsearVistaDesdeHash(globalThis.location.hash)
       : null;
 
-  const vistaSolicitada = opciones.vistaInicial ?? vistaDesdeHash ?? 'inicio';
+  const vistaSolicitadaCruda = opciones.vistaInicial ?? vistaDesdeHash ?? 'inicio';
+  const vistaSolicitada =
+    !scannerHabilitado && vistaSolicitadaCruda === 'escaner'
+      ? 'selector'
+      : vistaSolicitadaCruda;
   let mostrarPortada = vistaSolicitada === 'inicio';
-  let mostrarEscaner = vistaSolicitada === 'escaner';
+  let mostrarEscaner = scannerHabilitado && vistaSolicitada === 'escaner';
 
   const vistaStoreInicial =
     vistaSolicitada === 'inicio' || vistaSolicitada === 'escaner'
@@ -66,12 +81,19 @@ export function mountMesaApp(root, opciones = {}) {
     opciones.audioFactory ? { crearAudio: opciones.audioFactory } : undefined
   );
 
-  const scannerAdapter = opciones.scannerAdapter ?? crearAdaptadorEscaner();
+  const manualAdapter = opciones.manualAdapter ?? crearAdaptadorManoManual();
+  const scannerAdapter = scannerHabilitado
+    ? (opciones.scannerAdapter ?? crearAdaptadorEscaner())
+    : null;
 
   const store = crearMesaStore({
     storage: opciones.storage,
     audio,
     vistaInicial: vistaStoreInicial,
+  });
+
+  manualAdapter.iniciar((res) => {
+    store.aplicarEntradaMano(res);
   });
 
   /** @type {'ninguno' | 'mata' | 'envido' | 'senas'} */
@@ -116,11 +138,14 @@ export function mountMesaApp(root, opciones = {}) {
   function cerrarEscanerSiActivo() {
     if (mostrarEscaner) {
       mostrarEscaner = false;
-      scannerAdapter.detener();
+      scannerAdapter?.detener();
     }
   }
 
   function abrirEscaner() {
+    if (!scannerHabilitado || !scannerAdapter) {
+      return;
+    }
     mostrarPortada = false;
     mostrarEscaner = true;
     panelEvaluacionActivo = 'ninguno';
@@ -129,6 +154,14 @@ export function mountMesaApp(root, opciones = {}) {
       store.aplicarEntradaMano(res);
     });
     renderizar(store.obtenerEstado());
+  }
+
+  function confirmarManoManual() {
+    manualAdapter.precargarParcial(store.obtenerEstado().seleccionEnCurso);
+    const resultado = manualAdapter.confirmar();
+    if (!resultado.ok) {
+      store.confirmarMano();
+    }
   }
 
   function irAInicio() {
@@ -193,9 +226,9 @@ export function mountMesaApp(root, opciones = {}) {
       nodoVista = renderInicioView({
         onComenzar: () => irAVista('selector'),
         onAnotador: () => irAVista('anotador'),
-        onAbrirEscaner: abrirEscaner,
+        onAbrirEscaner: scannerHabilitado ? abrirEscaner : undefined,
       });
-    } else if (mostrarEscaner) {
+    } else if (mostrarEscaner && scannerHabilitado && scannerAdapter) {
       nodoVista = renderEscanerView(scannerAdapter, scannerAdapter.obtenerEstado(), {
         onIrAInicio: irAInicio,
         onFallbackManual: (resultado) => {
@@ -221,7 +254,8 @@ export function mountMesaApp(root, opciones = {}) {
     } else {
       nodoVista = renderSelectorView(store, estado, {
         onIrAInicio: irAInicio,
-        onAbrirEscaner: abrirEscaner,
+        onConfirmarMano: confirmarManoManual,
+        onAbrirEscaner: scannerHabilitado ? abrirEscaner : undefined,
       });
     }
 
@@ -237,7 +271,11 @@ export function mountMesaApp(root, opciones = {}) {
     if (vistaHash === 'inicio') {
       irAInicio();
     } else if (vistaHash === 'escaner') {
-      abrirEscaner();
+      if (scannerHabilitado) {
+        abrirEscaner();
+      } else {
+        irAVista('selector');
+      }
     } else {
       irAVista(vistaHash);
     }
@@ -245,13 +283,13 @@ export function mountMesaApp(root, opciones = {}) {
 
   const onPageHide = () => {
     if (mostrarEscaner) {
-      scannerAdapter.detener();
+      scannerAdapter?.detener();
     }
   };
 
   const onVisibilityChange = () => {
     if (mostrarEscaner && globalThis.document?.hidden === true) {
-      scannerAdapter.detener();
+      scannerAdapter?.detener();
     }
   };
 
@@ -265,7 +303,7 @@ export function mountMesaApp(root, opciones = {}) {
 
   const cancelarSuscripcion = store.suscribir(renderizar);
   const cancelarSuscripcionEscaner =
-    typeof scannerAdapter.suscribir === 'function'
+    scannerAdapter && typeof scannerAdapter.suscribir === 'function'
       ? scannerAdapter.suscribir(() => {
           if (mostrarEscaner) {
             renderizar(store.obtenerEstado());
@@ -273,7 +311,7 @@ export function mountMesaApp(root, opciones = {}) {
         })
       : () => {};
 
-  if (mostrarEscaner) {
+  if (mostrarEscaner && scannerAdapter) {
     scannerAdapter.iniciar((res) => {
       mostrarEscaner = false;
       store.aplicarEntradaMano(res);
@@ -285,7 +323,8 @@ export function mountMesaApp(root, opciones = {}) {
   function destruir() {
     cancelarSuscripcion();
     cancelarSuscripcionEscaner();
-    scannerAdapter.detener();
+    manualAdapter.detener();
+    scannerAdapter?.detener();
     audio.detenerTodo();
     if (typeof globalThis.removeEventListener === 'function') {
       globalThis.removeEventListener('hashchange', onHashChange);
@@ -300,6 +339,7 @@ export function mountMesaApp(root, opciones = {}) {
   return Object.freeze({
     destruir,
     store,
+    manualAdapter,
     scannerAdapter,
   });
 }

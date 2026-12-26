@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { crearAdaptadorManoManual } from '../../src/adapters/manual-hand-adapter.js';
 import { crearAdaptadorEscaner } from '../../src/adapters/scanner-hand-adapter.js';
 import { crearMesaStore } from '../../src/adapters/mesa-store.js';
-import { mountMesaApp } from '../../src/ui/app.js';
+import { mountMesaApp, ENABLE_SCANNER } from '../../src/ui/app.js';
 import { renderEscanerView } from '../../src/ui/views/escaner-view.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -177,7 +177,7 @@ describe('Contrato ScannerHandAdapter ↔ HandInputAdapter ↔ MesaStore.aplicar
     assert.equal(store.obtenerEstado().evaluacion?.envido.puntos, 32);
   });
 
-  it('garantiza privacidad local (0 primitivas de red en adaptadores), 0 CDNs en app/index.html y 0 deps en package.json', async () => {
+  it('garantiza privacidad local (0 primitivas de red en adaptadores), 0 CDNs en app/index.html y BaseLayout.astro, y 0 runtime deps en package.json', async () => {
     const archivosAdaptador = [
       'src/adapters/camera-controller.js',
       'src/adapters/local-ocr-engine.js',
@@ -199,9 +199,22 @@ describe('Contrato ScannerHandAdapter ↔ HandInputAdapter ↔ MesaStore.aplicar
     const indexHtml = await fs.readFile(path.join(REPO_ROOT, 'app/index.html'), 'utf8');
     assert.equal(/https?:\/\//i.test(indexHtml), false, 'CDN externo detectado en app/index.html');
 
+    const baseLayout = await fs.readFile(
+      path.join(REPO_ROOT, 'src/layouts/BaseLayout.astro'),
+      'utf8'
+    );
+    assert.equal(
+      /https?:\/\//i.test(baseLayout),
+      false,
+      'CDN externo detectado en src/layouts/BaseLayout.astro'
+    );
+
     const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
     assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0);
-    assert.equal(Object.keys(pkg.devDependencies ?? {}).length, 0);
+    const devDeps = Object.keys(pkg.devDependencies ?? {});
+    for (const dep of devDeps) {
+      assert.equal(dep, 'astro', `Dependencia de desarrollo inesperada: ${dep}`);
+    }
   });
 
   it('escaner-view.js renderiza payloads XSS de textoCrudo/advertencia/errores como texto plano seguro sin innerHTML', async () => {
@@ -399,7 +412,38 @@ describe('Contrato ScannerHandAdapter ↔ HandInputAdapter ↔ MesaStore.aplicar
     };
 
     try {
-      // Caso 1: getUserMedia denegado (NotAllowedError) + fallback manual en 1 toque
+      // Caso 0: Por defecto (ENABLE_SCANNER === false) oculta el escáner en portada y selector
+      assert.equal(ENABLE_SCANNER, false);
+      const rootDefault = doc.createElement('div');
+      const appDefault = mountMesaApp(rootDefault, {
+        storage: null,
+        vistaInicial: 'inicio',
+      });
+      assert.equal(appDefault.scannerAdapter, null);
+      assert.equal(
+        buscarNodo(rootDefault, (n) => n.tagName === 'BUTTON' && n.textContent === 'Escanear mano'),
+        null,
+        'Con ENABLE_SCANNER = false no debe mostrarse el botón en portada'
+      );
+      appDefault.destruir();
+
+      const rootDefaultSelector = doc.createElement('div');
+      const appDefaultSelector = mountMesaApp(rootDefaultSelector, {
+        storage: null,
+        vistaInicial: 'escaner',
+      });
+      assert.equal(loc.hash, '#selector', 'Con ENABLE_SCANNER = false #escaner redirige a #selector');
+      assert.equal(
+        buscarNodo(
+          rootDefaultSelector,
+          (n) => n.tagName === 'BUTTON' && n.textContent === 'Escanear mano'
+        ),
+        null,
+        'Con ENABLE_SCANNER = false no debe mostrarse el botón en selector'
+      );
+      appDefaultSelector.destruir();
+
+      // Caso 1: Con enableScanner: true, getUserMedia denegado (NotAllowedError) + fallback manual en 1 toque
       let detenerCount = 0;
       const scannerDenegado = crearAdaptadorEscaner({
         cameraDeps: {
@@ -425,6 +469,7 @@ describe('Contrato ScannerHandAdapter ↔ HandInputAdapter ↔ MesaStore.aplicar
       const app = mountMesaApp(root, {
         storage: null,
         vistaInicial: 'selector',
+        enableScanner: true,
         scannerAdapter: scannerWrapped,
       });
 
@@ -473,6 +518,7 @@ describe('Contrato ScannerHandAdapter ↔ HandInputAdapter ↔ MesaStore.aplicar
       const app2 = mountMesaApp(root2, {
         storage: null,
         vistaInicial: 'inicio',
+        enableScanner: true,
         scannerAdapter: scannerSinSoporte,
       });
 

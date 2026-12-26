@@ -12,7 +12,7 @@ import { crearElemento } from '../dom.js';
  * Renderiza la vista del selector manual de 40 cartas.
  * @param {ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>} store
  * @param {ReturnType<ReturnType<import('../../adapters/mesa-store.js').crearMesaStore>['obtenerEstado']>} estado
- * @param {{ onIrAInicio?: () => void, onAbrirEscaner?: () => void }} [acciones]
+ * @param {{ onIrAInicio?: () => void, onConfirmarMano?: () => void, onAbrirEscaner?: () => void }} [acciones]
  * @returns {HTMLElement}
  */
 export function renderSelectorView(store, estado, acciones = {}) {
@@ -47,7 +47,7 @@ export function renderSelectorView(store, estado, acciones = {}) {
         'aria-label': `Aceptar mano seleccionada (${cantidad} de 3 cartas)`,
       },
       eventos: {
-        click: () => store.confirmarMano(),
+        click: () => (acciones.onConfirmarMano ? acciones.onConfirmarMano() : store.confirmarMano()),
       },
     }),
   ];

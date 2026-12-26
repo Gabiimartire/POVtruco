@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout>
+  <main id="app-root" class="app-root">
+    <noscript>
+      <p>POVtruco necesita JavaScript habilitado para funcionar de forma local en tu navegador.</p>
+    </noscript>
+  </main>
+</BaseLayout>
+
+<script>
+  import { mountMesaApp } from '../ui/app.js';
+
+  const root = document.getElementById('app-root');
+  if (root) {
+    mountMesaApp(root);
+  }
+</script>
